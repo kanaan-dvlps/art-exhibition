@@ -18,8 +18,10 @@ data = html[html.index("// ===== EDIT HERE"):html.index("// ===== END EDIT")]
 d = json.loads(subprocess.check_output(["node", "-e", data + "\nconsole.log(JSON.stringify({EXHIBITION, WORKS}));"]))
 EX, WORKS = d["EXHIBITION"], d["WORKS"]
 
-for name, f in [("Serif", "Cardo-Regular"), ("Serif-B", "Cardo-Bold"), ("Serif-I", "Cardo-Italic"),
-                ("Sans-M", "Montserrat-Medium"), ("Sans-SB", "Montserrat-SemiBold")]:
+# Fonts and colours from the original First Light print design
+for name, f in [("Serif", "CormorantGaramond-SemiBold"), ("Serif-B", "CormorantGaramond-Bold"),
+                ("Serif-I", "CormorantGaramond-MediumItalic"),
+                ("Sans-M", "Montserrat-Regular"), ("Sans-SB", "Montserrat-SemiBold")]:
     pdfmetrics.registerFont(TTFont(name, f"tools/fonts/{f}.ttf"))
 
 # The card is drawn in A6-landscape units (the original design's 148 x 105 mm) and scaled up to
@@ -28,8 +30,12 @@ PAGE = landscape(A5)
 SCALE = PAGE[0] / 420.945
 W, H = PAGE[0] / SCALE, PAGE[1] / SCALE
 F = 16                                   # outer frame inset: 8 mm on paper, clear of any printer's margin
-GOLD, INK, MUTED = (0.541, 0.416, 0.122), (0.149, 0.133, 0.114), (0.357, 0.329, 0.286)
-SV_GOLD, SV_INK = (0.69, 0.57, 0.31), (0.43, 0.40, 0.36)   # Swedish: one shade lighter than English
+from reportlab.lib.colors import HexColor
+GOLD  = HexColor("#8A6A2F")   # frame and gold lines, kicker
+INK   = HexColor("#2B2A28")   # main text
+MUTED = HexColor("#6B5A3A")   # field labels and lighter text
+RULE  = HexColor("#7A5C22")   # rule under the title
+SV_INK, SV_GOLD = MUTED, HexColor("#A08E6A")   # Swedish lines: one shade lighter than their English line
 L = F + 20                               # text edge
 QS = 104                                 # QR size (~52 mm printed)
 QX, QTOP = W - L - QS, 96                # QR box, top-left origin
@@ -61,8 +67,8 @@ def paragraph(c, text, top, font, size, lead, color):
 
 STORY_FS = {}
 def story_fit(c, w, top0):
-    fs = 10.0
-    while fs > 7.5:
+    fs = 11.5
+    while fs > 8.5:
         h = len(simpleSplit(w["story"], "Serif-I", fs, TEXT_W)) + len(simpleSplit(sv(w, "story"), "Serif-I", fs, TEXT_W))
         if top0 - 1 + h * fs * 1.22 + 7 <= H - F - 48: break
         fs -= 0.25
@@ -80,14 +86,14 @@ for i, w in enumerate(WORKS):
     c.setLineWidth(0.6); c.rect(F + 3.4, F + 3.4, W - 2 * F - 6.8, H - 2 * F - 6.8)
 
     spaced(c, L, 40, f'{EX["name"].upper()} · {EX["artist"].upper()}', "Sans-SB", 6.3, 2.1, GOLD)
-    c.setFillColor(INK); c.setFont("Serif-B", fit(c, w["title"], "Serif-B", 24, TEXT_W)); c.drawString(L, y(66), w["title"])
+    c.setFillColor(INK); c.setFont("Serif-B", fit(c, w["title"], "Serif-B", 27, TEXT_W)); c.drawString(L, y(66), w["title"])
     st = sv(w, "title")
     if st != w["title"]:
-        c.setFillColor(SV_INK); c.setFont("Serif-I", fit(c, st, "Serif-I", 13, TEXT_W)); c.drawString(L, y(82), st)
-    c.setStrokeColor(GOLD); c.setLineWidth(1.6); c.line(L, y(91), L + 39, y(91))
+        c.setFillColor(SV_INK); c.setFont("Serif-I", fit(c, st, "Serif-I", 14.5, TEXT_W)); c.drawString(L, y(82), st)
+    c.setStrokeColor(RULE); c.setLineWidth(1.6); c.line(L, y(91), L + 39, y(91))
 
     # facts as separate groups with air between them; each Swedish line under its English line
-    def pair(top, en, sv_, size=11):
+    def pair(top, en, sv_, size=12.5):
         c.setFillColor(INK); c.setFont("Serif", fit(c, en, "Serif", size, TEXT_W)); c.drawString(L, y(top), en)
         if sv_ != en:
             top += 12; c.setFillColor(SV_INK); c.setFont("Serif", fit(c, sv_, "Serif", size - 1, TEXT_W)); c.drawString(L, y(top), sv_)
@@ -97,7 +103,7 @@ for i, w in enumerate(WORKS):
     t = pair(t + 19, sz, sv(w, "size") if w.get("sample") else sz)
 
     # stories: English, then Swedish; shrink together until both fit above the price row
-    top0, fs = t + 22, STORY_FS.get(w["no"], 10.0)
+    top0, fs = t + 22, STORY_FS.get(w["no"], 11.5)
     while True:
         lead = fs * 1.22
         h = len(simpleSplit(w["story"], "Serif-I", fs, TEXT_W)) + len(simpleSplit(sv(w, "story"), "Serif-I", fs, TEXT_W))
@@ -121,14 +127,14 @@ for i, w in enumerate(WORKS):
 
     # price: the figure after the label with generous air; Swedish under English
     pt = H - F - 26
-    lw = spaced(c, L, pt - 4, "PRICE", "Sans-SB", 6.3, 2.1, GOLD)
+    lw = spaced(c, L, pt - 4, "PRICE", "Sans-SB", 6.3, 2.1, MUTED)
     spaced(c, L, pt + 5, "PRIS", "Sans-SB", 6.3, 2.1, SV_GOLD)
     px = L + lw + 34
     if w.get("price") is None:
-        c.setFillColor(INK); c.setFont("Serif", 15); c.drawString(px, y(pt - 3), "On request")
-        c.setFillColor(SV_INK); c.setFont("Serif", 11); c.drawString(px, y(pt + 10), "Enligt överenskommelse")
+        c.setFillColor(INK); c.setFont("Serif", 17); c.drawString(px, y(pt - 3), "On request")
+        c.setFillColor(SV_INK); c.setFont("Serif", 12.5); c.drawString(px, y(pt + 10), "Enligt överenskommelse")
     else:
-        c.setFillColor(INK); c.setFont("Serif", 15); c.drawString(px, y(pt + 2), price(w))
+        c.setFillColor(INK); c.setFont("Serif", 17); c.drawString(px, y(pt + 2), price(w))
     c.showPage()
 c.save()
 print(f"{len(WORKS)} labels (A5 landscape) -> qr/wall-labels-First-Light.pdf")
