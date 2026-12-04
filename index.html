@@ -59,8 +59,33 @@ main.work-page { padding-bottom: calc(var(--pager-h) + env(safe-area-inset-botto
 .sheet { background: var(--paper); border: 1px solid var(--gold-line); padding: 6px; margin-top: 4px; }
 .sheet-in { border: 1px solid var(--gold-line); padding: 26px 22px 30px; }
 .sheet .kicker { display: block; text-align: center; }
-.photo { margin: 20px auto 0; display: flex; justify-content: center; }
-.photo img { display: block; width: auto; max-width: 100%; max-height: 52vh; height: auto; box-shadow: 0 1px 2px rgba(38,34,29,.12), 0 10px 24px rgba(38,34,29,.14); }
+/* Photo gallery: swipe/scroll, next photo peeks in, counter + dots say how many */
+.gallery { margin: 18px -22px 0; position: relative; }
+.track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 22px; padding: 4px 22px 14px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; scroll-snap-align: center; margin: 0; height: min(52vh, 460px); display: flex; align-items: center; justify-content: center; }
+.gallery.multi .slide { flex-basis: 84%; scroll-snap-align: start; }
+.slide button { all: unset; cursor: zoom-in; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.slide button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.slide img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; box-shadow: 0 1px 2px rgba(38,34,29,.12), 0 10px 24px rgba(38,34,29,.14); }
+.gcount { position: absolute; top: 14px; right: 30px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(38,34,29,.78); color: #fff; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; pointer-events: none; }
+.gcount svg { width: 14px; height: 14px; }
+.gnav { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+.dot { width: 32px; height: 32px; border: 0; background: transparent; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.dot span { width: 8px; height: 8px; border-radius: 50%; background: #d9cfb6; transition: width .2s, background .2s; }
+.dot[aria-current="true"] span { width: 22px; border-radius: 4px; background: var(--gold); }
+.garrow { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--gold-line); background: var(--paper); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.garrow svg { width: 18px; height: 18px; }
+.garrow:disabled { opacity: .3; cursor: default; }
+.ghint { text-align: center; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 0; }
+
+/* Full-screen viewer at full resolution */
+.viewer { position: fixed; inset: 0; z-index: 30; background: #0e0d0b; display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.viewer .vbar { display: flex; align-items: center; justify-content: space-between; padding: 10px max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px)); color: #f3eee2; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; }
+.viewer .vclose { min-height: 44px; padding: 0 16px; border: 1px solid #f3eee2; border-radius: 2px; background: transparent; color: #f3eee2; font: inherit; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.viewer .track { flex: 1; min-height: 0; padding: 0; gap: 0; scroll-padding: 0; }
+.viewer .vslide { flex: 0 0 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; padding: 8px; overflow: auto; touch-action: pan-x pan-y pinch-zoom; }
+.viewer .vslide img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 .sheet h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(2rem, 9vw, 2.6rem); line-height: 1.08; text-align: center; margin: 22px 0 4px; text-wrap: balance; }
 .byline { text-align: center; font-family: var(--serif); font-size: 1.2rem; color: var(--muted); margin: 0; }
 .sheet .rule { width: 52px; height: 2px; background: var(--gold-line); margin: 16px auto 22px; }
@@ -89,8 +114,13 @@ nav.pager .wrap { height: var(--pager-h); display: grid; grid-template-columns: 
 <body>
 <header class="top"><div class="wrap" id="topbar"></div></header>
 <main id="main"><div class="wrap" id="app"></div></main>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <div class="vbar"><span id="vcount"></span><button type="button" class="vclose" id="vclose">Close</button></div>
+  <div class="track" id="vtrack"></div>
+</div>
 <nav class="pager" id="pager" aria-label="Artworks" hidden><div class="wrap" id="pager-inner"></div></nav>
 
+<script src="photos.js"></script>
 <script>
 // ===== EDIT HERE: exhibition + artworks =====
 const EXHIBITION = {
@@ -100,21 +130,21 @@ const EXHIBITION = {
   shown: "December 2026",
   care: "Keep away from direct sunlight and moisture. Dust gently with a soft, dry cloth. Do not use water or cleaning products."
 };
-// img: photo in img/ (w, h = its pixel size, so the grid can reserve space before it loads).
+// Photos: put them in raw/, list them in raw/photos.json, run tools/prepare_photos.py (writes photos.js).
 const WORKS = [
-  { no: "MA-2026-001", title: "Bloom, in Pieces", medium: "Oil on canvas", size: "100 × 80 cm", status: "Available", img: "img/MA-2026-001.jpg", w: 1234, h: 1570,
+  { no: "MA-2026-001", title: "Bloom, in Pieces", medium: "Oil on canvas", size: "100 × 80 cm", status: "Available",
     story: "The vase was whole once. Now its flowers drift across the squares of the sky, some still blooming, some melting into red. Nothing is lost here. Everything has simply become part of the larger picture." },
-  { no: "MA-2026-002", title: "Fingerprints of Time", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available", img: "img/MA-2026-002.jpg", w: 1289, h: 1570,
+  { no: "MA-2026-002", title: "Fingerprints of Time", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available",
     story: "A tree keeps every year inside it: the storms, the quiet seasons, the slow growth. Cut it open and the story is there, the same way a fingerprint tells who we are. These lines are that memory, glowing in the dark." },
-  { no: "MA-2026-003", title: "Curtain Call", medium: "Acrylic on canvas", size: "100 × 70 cm", status: "Available", img: "img/MA-2026-003.jpg", w: 1092, h: 1497,
+  { no: "MA-2026-003", title: "Curtain Call", medium: "Acrylic on canvas", size: "100 × 70 cm", status: "Available",
     story: "She stands with her back to us, calm and certain. The evening is ending, the gloves are coming off, and whatever she carries stays her own. Strength doesn't always face the room." },
-  { no: "MA-2026-004", title: "The Hour Between", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available", img: "img/MA-2026-004.jpg", w: 1580, h: 840,
+  { no: "MA-2026-004", title: "The Hour Between", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available",
     story: "Neither day nor night: the hour when orange light spills into violet dusk and the sky cannot decide where it belongs. The last sparks of the day fall like drops of color, still warm." },
-  { no: "MA-2026-005", title: "Between Us", medium: "Acrylic and gold leaf on canvas", size: "60 × 60 cm", status: "Available", img: "img/MA-2026-005.jpg", w: 1427, h: 1440,
+  { no: "MA-2026-005", title: "Between Us", medium: "Acrylic and gold leaf on canvas", size: "60 × 60 cm", status: "Available",
     story: "Some words are too precious to be spoken aloud. So she wrote them in gold and set them inside a moon, where only those who look closely can find them." },
-  { no: "MA-2026-006", title: "Half Light", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available", img: "img/MA-2026-006.jpg", w: 1282, h: 1553,
+  { no: "MA-2026-006", title: "Half Light", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available",
     story: "He has no face, only angles, the way a thought has no shape until someone says it. Half of him stands in light, half in the dark, and thin gold lines still map out who he might become." },
-  { no: "MA-2026-007", title: "Winter, Framed", medium: "Acrylic and fabric on canvas", size: "100 × 50 cm", status: "Available", img: "img/MA-2026-007.jpg", w: 746, h: 1511,
+  { no: "MA-2026-007", title: "Winter, Framed", medium: "Acrylic and fabric on canvas", size: "100 × 50 cm", status: "Available",
     story: "Snow falls and folds over the land until it looks like soft fabric. Here that stillness is held inside a red frame, like a warm room looking out at the cold." }
 ];
 // ===== END EDIT =====
@@ -125,6 +155,71 @@ const pad = n => String(n).padStart(2, "0");
 const $ = id => document.getElementById(id);
 const BACK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
 
+// One photo = [full, 1600, 800] versions; the browser picks the sharpest one it needs.
+function imgTag(versions, alt, sizes, lazy) {
+  const big = versions[0], set = versions.map(v => `${esc(v.src)} ${v.w}w`).join(", ");
+  const small = versions[versions.length - 1];
+  return `<img src="${esc(small.src)}" srcset="${set}" sizes="${sizes}" width="${big.w}" height="${big.h}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""} decoding="async">`;
+}
+const ICON_PHOTOS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>`;
+const ARROW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+
+function renderGallery(w) {
+  const ph = PHOTOS[w.no] || [], n = ph.length, multi = n > 1;
+  const slides = ph.map((v, k) => `<figure class="slide" id="slide-${k}" aria-label="Photo ${k + 1} of ${n}">
+      <button type="button" data-open="${k}" aria-label="Open photo ${k + 1} of ${n} full screen">
+        ${imgTag(v, k === 0 ? `${w.title} by ${EXHIBITION.artist}` : `${w.title}, photo ${k + 1}`, multi ? "(max-width: 560px) 80vw, 440px" : "(max-width: 560px) 92vw, 520px", k > 0)}
+      </button></figure>`).join("");
+  return `<section class="gallery${multi ? " multi" : ""}" aria-roledescription="carousel" aria-label="Photos of ${esc(w.title)}">
+    ${multi ? `<span class="gcount" id="gcount">${ICON_PHOTOS}<span>1 / ${n}</span></span>` : ""}
+    <div class="track" id="gtrack">${slides}</div>
+    ${multi ? `<div class="gnav">
+        <button type="button" class="garrow" id="gprev" aria-label="Previous photo">${ARROW("M15 18l-6-6 6-6")}</button>
+        ${ph.map((_, k) => `<button type="button" class="dot" data-go="${k}" aria-label="Photo ${k + 1}"${k === 0 ? ' aria-current="true"' : ""}><span></span></button>`).join("")}
+        <button type="button" class="garrow" id="gnext" aria-label="Next photo">${ARROW("M9 18l6-6-6-6")}</button>
+      </div>
+      <p class="ghint">${n} photos · swipe or tap the arrows</p>` : ""}
+  </section>`;
+}
+
+function wireGallery(w) {
+  const track = $("gtrack"); if (!track) return;
+  const slides = [...track.children], n = slides.length;
+  track.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openViewer(w, +b.dataset.open)));
+  if (n < 2) return;
+  const go = k => slides[Math.max(0, Math.min(n - 1, k))].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest", inline: "start" });
+  let cur = 0;
+  const update = () => {
+    const x = track.scrollLeft, step = slides[1].offsetLeft - slides[0].offsetLeft;
+    const k = Math.max(0, Math.min(n - 1, Math.round(x / step)));
+    if (k === cur && $("gcount").dataset.k) return;
+    cur = k; $("gcount").dataset.k = "1";
+    $("gcount").lastElementChild.textContent = `${k + 1} / ${n}`;
+    document.querySelectorAll(".dot").forEach((d, i) => d.setAttribute("aria-current", String(i === k)));
+    $("gprev").disabled = k === 0; $("gnext").disabled = k === n - 1;
+  };
+  track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+  document.querySelectorAll(".dot").forEach(d => d.addEventListener("click", () => go(+d.dataset.go)));
+  $("gprev").addEventListener("click", () => go(cur - 1));
+  $("gnext").addEventListener("click", () => go(cur + 1));
+  update();
+}
+
+let lastFocus = null;
+function openViewer(w, k) {
+  const ph = PHOTOS[w.no], n = ph.length, vt = $("vtrack");
+  vt.innerHTML = ph.map((v, i) => `<div class="vslide">${imgTag(v, `${w.title}, photo ${i + 1}`, "100vw", i !== k)}</div>`).join("");
+  lastFocus = document.activeElement; $("viewer").hidden = false; document.body.style.overflow = "hidden";
+  const setCount = () => { const i = Math.round(vt.scrollLeft / vt.clientWidth); $("vcount").textContent = `${w.title} · ${i + 1} / ${n}`; };
+  vt.scrollLeft = vt.clientWidth * k; setCount(); vt.onscroll = () => requestAnimationFrame(setCount);
+  $("vclose").focus();
+}
+function closeViewer() {
+  if ($("viewer").hidden) return;
+  $("viewer").hidden = true; document.body.style.overflow = ""; $("vtrack").innerHTML = "";
+  if (lastFocus) lastFocus.focus();
+}
+
 function currentIndex() {
   const m = /^#art-(\d{1,2})$/.exec(location.hash);
   const i = m ? parseInt(m[1], 10) - 1 : -1;
@@ -134,7 +229,7 @@ function currentIndex() {
 function renderHome() {
   const cols = [0, 1, 2].map(c => WORKS.map((w, i) => i % 3 !== c ? "" :
     `<a class="tile" href="#art-${pad(i + 1)}" aria-label="${esc(w.title)}, ${esc(w.no)}">
-       <img src="${esc(w.img)}" width="${w.w}" height="${w.h}" alt="${esc(w.title)}" ${i < 6 ? "" : 'loading="lazy"'}></a>`).join(""));
+       ${imgTag(PHOTOS[w.no][0], w.title, "34vw", i >= 6)}</a>`).join(""));
   return `<div class="view">
     <section class="hero">
       <span class="kicker">${esc(EXHIBITION.artist)} · ${EXHIBITION.year}</span>
@@ -150,7 +245,7 @@ function renderWork(i) {
   const w = WORKS[i];
   return `<article class="view sheet" aria-labelledby="t"><div class="sheet-in">
     <span class="kicker">${esc(EXHIBITION.name)} · ${esc(EXHIBITION.artist)}</span>
-    <figure class="photo" style="margin-inline:auto"><img src="${esc(w.img)}" width="${w.w}" height="${w.h}" alt="${esc(w.title)} by ${esc(EXHIBITION.artist)}"></figure>
+    ${renderGallery(w)}
     <h1 id="t">${esc(w.title)}</h1>
     <p class="byline">${esc(EXHIBITION.artist)} · ${EXHIBITION.year}</p>
     <div class="rule"></div>
@@ -183,17 +278,19 @@ function render() {
   $("app").innerHTML = i >= 0 ? renderWork(i) : renderHome();
   $("main").className = i >= 0 ? "work-page" : "";
   $("pager").hidden = i < 0;
-  if (i >= 0) renderPager(i);
+  if (i >= 0) { renderPager(i); wireGallery(WORKS[i]); }
   document.title = i >= 0 ? `${WORKS[i].title} · ${EXHIBITION.name}` : `${EXHIBITION.name} · ${EXHIBITION.artist}`;
 }
 
+$("vclose").addEventListener("click", closeViewer);
 document.addEventListener("keydown", e => {
+  if (!$("viewer").hidden) { if (e.key === "Escape") closeViewer(); return; }
   const i = currentIndex(); if (i < 0) return;
   if (e.key === "ArrowRight" && i < N - 1) location.hash = `art-${pad(i + 2)}`;
   if (e.key === "ArrowLeft" && i > 0) location.hash = `art-${pad(i)}`;
 });
 let sx = null, sy = null;
-$("app").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$("app").addEventListener("touchstart", e => { if (e.target.closest(".track")) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
 $("app").addEventListener("touchend", e => {
   if (sx == null) return;
   const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
@@ -201,7 +298,7 @@ $("app").addEventListener("touchend", e => {
   if (dx < 0 && i < N - 1) location.hash = `art-${pad(i + 2)}`;
   if (dx > 0 && i > 0) location.hash = `art-${pad(i)}`;
 }, { passive: true });
-window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { closeViewer(); render(); window.scrollTo(0, 0); });
 render();
 </script>
 </body>
