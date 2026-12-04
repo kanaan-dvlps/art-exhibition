@@ -42,6 +42,10 @@ header.top .wrap { height: var(--nav-h); display: flex; align-items: center; jus
 .kicker { font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); }
 .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 10px; text-decoration: none; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .back svg { width: 18px; height: 18px; }
+.tright { display: flex; align-items: center; gap: 12px; }
+.lang { display: inline-flex; border: 1px solid var(--gold-line); border-radius: 999px; padding: 2px; background: var(--paper); }
+.lang button { min-width: 40px; height: 34px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 0.72rem/1 var(--sans); letter-spacing: 0.12em; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
 /* Home: Pinterest-style, photos only */
 .hero { text-align: center; padding: 18px 0 22px; }
@@ -99,11 +103,13 @@ main.work-page { padding-bottom: calc(var(--pager-h) + env(safe-area-inset-botto
 
 /* Pager */
 nav.pager { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--page); border-top: 1px solid #e2dccd; padding-bottom: env(safe-area-inset-bottom, 0px); }
-nav.pager .wrap { height: var(--pager-h); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+nav.pager .wrap { height: var(--pager-h); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
 .pbtn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 2px; text-decoration: none; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); background: transparent; white-space: nowrap; }
 .pbtn.primary { background: var(--ink); color: var(--paper); }
 .pbtn[aria-disabled="true"] { opacity: .3; pointer-events: none; }
 .pnum { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; min-width: 52px; }
+/* Small phones (iPhone SE): the top bar already shows "2 / 7", so drop it here and give the buttons room for longer labels (Föregående) */
+@media (max-width: 359px) { nav.pager .wrap { grid-template-columns: 1fr 1fr; } .pnum { display: none; } .pbtn { padding: 0 8px; gap: 6px; letter-spacing: 0.06em; font-size: 0.74rem; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .view { animation: rise .35s cubic-bezier(0, 0, .2, 1); }
@@ -128,28 +134,74 @@ const EXHIBITION = {
   artist: "Mahshad",
   year: 2026,
   shown: "December 2026",
-  care: "Keep away from direct sunlight and moisture. Dust gently with a soft, dry cloth. Do not use water or cleaning products."
+  care: "Keep away from direct sunlight and moisture. Dust gently with a soft, dry cloth. Do not use water or cleaning products.",
+  sv: { shown: "december 2026",
+        care: "Undvik direkt solljus och fukt. Damma försiktigt med en mjuk, torr trasa. Använd inte vatten eller rengöringsmedel." }
 };
 // Photos: put them in raw/, list them in raw/photos.json, run tools/prepare_photos.py (writes photos.js).
 const WORKS = [
   { no: "MA-2026-001", title: "Bloom, in Pieces", medium: "Oil on canvas", size: "100 × 80 cm", status: "Available",
-    story: "The vase was whole once. Now its flowers drift across the squares of the sky, some still blooming, some melting into red. Nothing is lost here. Everything has simply become part of the larger picture." },
+    story: "The vase was whole once. Now its flowers drift across the squares of the sky, some still blooming, some melting into red. Nothing is lost here. Everything has simply become part of the larger picture.",
+    sv: { title: "Blomning, i bitar", medium: "Olja på duk", status: "Tillgänglig",
+          story: "Vasen var en gång hel. Nu driver dess blommor över himlens rutor, några blommar fortfarande, andra smälter samman med det röda. Här går ingenting förlorat. Allt har helt enkelt blivit en del av den större bilden." } },
   { no: "MA-2026-002", title: "Fingerprints of Time", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available",
-    story: "A tree keeps every year inside it: the storms, the quiet seasons, the slow growth. Cut it open and the story is there, the same way a fingerprint tells who we are. These lines are that memory, glowing in the dark." },
+    story: "A tree keeps every year inside it: the storms, the quiet seasons, the slow growth. Cut it open and the story is there, the same way a fingerprint tells who we are. These lines are that memory, glowing in the dark.",
+    sv: { title: "Tidens fingeravtryck", medium: "Akryl på duk", status: "Tillgänglig",
+          story: "Ett träd bär varje år inom sig: stormarna, de stilla årstiderna, den långsamma tillväxten. Såga igenom det och berättelsen finns där, på samma sätt som ett fingeravtryck berättar vilka vi är. De här linjerna är det minnet, som lyser i mörkret." } },
   { no: "MA-2026-003", title: "Curtain Call", medium: "Acrylic on canvas", size: "100 × 70 cm", status: "Available",
-    story: "She stands with her back to us, calm and certain. The evening is ending, the gloves are coming off, and whatever she carries stays her own. Strength doesn't always face the room." },
+    story: "She stands with her back to us, calm and certain. The evening is ending, the gloves are coming off, and whatever she carries stays her own. Strength doesn't always face the room.",
+    sv: { title: "Ridåfall", medium: "Akryl på duk", status: "Tillgänglig",
+          story: "Hon står med ryggen mot oss, lugn och säker. Kvällen lider mot sitt slut, handskarna åker av, och det hon bär på förblir hennes eget. Styrka vänder sig inte alltid mot rummet." } },
   { no: "MA-2026-004", title: "The Hour Between", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available",
-    story: "Neither day nor night: the hour when orange light spills into violet dusk and the sky cannot decide where it belongs. The last sparks of the day fall like drops of color, still warm." },
+    story: "Neither day nor night: the hour when orange light spills into violet dusk and the sky cannot decide where it belongs. The last sparks of the day fall like drops of color, still warm.",
+    sv: { title: "Timmen däremellan", medium: "Akryl på duk", status: "Tillgänglig",
+          story: "Varken dag eller natt: timmen då orange ljus rinner ut i violett skymning och himlen inte kan bestämma sig för var den hör hemma. Dagens sista gnistor faller som färgdroppar, ännu varma." } },
   { no: "MA-2026-005", title: "Between Us", medium: "Acrylic and gold leaf on canvas", size: "60 × 60 cm", status: "Available",
-    story: "Some words are too precious to be spoken aloud. So she wrote them in gold and set them inside a moon, where only those who look closely can find them." },
+    story: "Some words are too precious to be spoken aloud. So she wrote them in gold and set them inside a moon, where only those who look closely can find them.",
+    sv: { title: "Oss emellan", medium: "Akryl och bladguld på duk", status: "Tillgänglig",
+          story: "Vissa ord är för dyrbara för att sägas högt. Därför skrev hon dem i guld och lade dem i en måne, där bara den som tittar noga kan hitta dem." } },
   { no: "MA-2026-006", title: "Half Light", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available",
-    story: "He has no face, only angles, the way a thought has no shape until someone says it. Half of him stands in light, half in the dark, and thin gold lines still map out who he might become." },
+    story: "He has no face, only angles, the way a thought has no shape until someone says it. Half of him stands in light, half in the dark, and thin gold lines still map out who he might become.",
+    sv: { title: "Halvdager", medium: "Akryl på duk", status: "Tillgänglig",
+          story: "Han har inget ansikte, bara vinklar, så som en tanke saknar form tills någon uttalar den. Ena halvan av honom står i ljuset, den andra i mörkret, och tunna guldlinjer kartlägger fortfarande vem han skulle kunna bli." } },
   { no: "MA-2026-007", title: "Winter, Framed", medium: "Acrylic and fabric on canvas", size: "100 × 50 cm", status: "Available",
-    story: "Snow falls and folds over the land until it looks like soft fabric. Here that stillness is held inside a red frame, like a warm room looking out at the cold." }
+    story: "Snow falls and folds over the land until it looks like soft fabric. Here that stillness is held inside a red frame, like a warm room looking out at the cold.",
+    sv: { title: "Vinter, inramad", medium: "Akryl och textil på duk", status: "Tillgänglig",
+          story: "Snön faller och lägger sig i veck över landskapet tills det liknar mjukt tyg. Här hålls stillheten inom en röd ram, som ett varmt rum som blickar ut mot kylan." } }
 ];
 // ===== END EDIT =====
 
 const N = WORKS.length;
+
+// ---- Language (EN / SV) ----
+const UI = {
+  en: { allWorks: "All works", works: n => `${n} works`, tap: "Tap a work to see its story",
+        no: "Artwork no.", medium: "Medium", dims: "Dimensions", status: "Status", care: "Care",
+        fine: (name, when) => `Original, one-of-a-kind artwork, hand-signed by the artist. Exhibited at ${name}, ${when}.`,
+        prev: "Previous", next: "Next", prevPhoto: "Previous photo", nextPhoto: "Next photo",
+        hint: n => `${n} photos · swipe or tap the arrows`, photo: (k, n) => `Photo ${k} of ${n}`,
+        open: (k, n) => `Open photo ${k} of ${n} full screen`, photosOf: t => `Photos of ${t}`,
+        by: (t, a) => `${t} by ${a}`, photoN: (t, k) => `${t}, photo ${k}`, workOf: (i, n) => `Work ${i} of ${n}`,
+        close: "Close", viewer: "Photo viewer", nav: "Artworks", lang: "Language" },
+  sv: { allWorks: "Alla verk", works: n => `${n} verk`, tap: "Tryck på ett verk för att läsa dess berättelse",
+        no: "Verknr", medium: "Teknik", dims: "Mått", status: "Status", care: "Skötsel",
+        fine: (name, when) => `Unikt originalverk, signerat för hand av konstnären. Visat på utställningen ${name}, ${when}.`,
+        prev: "Föregående", next: "Nästa", prevPhoto: "Föregående foto", nextPhoto: "Nästa foto",
+        hint: n => `${n} foton · svep eller tryck på pilarna`, photo: (k, n) => `Foto ${k} av ${n}`,
+        open: (k, n) => `Öppna foto ${k} av ${n} i helskärm`, photosOf: t => `Foton av ${t}`,
+        by: (t, a) => `${t} av ${a}`, photoN: (t, k) => `${t}, foto ${k}`, workOf: (i, n) => `Verk ${i} av ${n}`,
+        close: "Stäng", viewer: "Bildvisare", nav: "Konstverk", lang: "Språk" }
+};
+const store = { get() { try { return localStorage.getItem("lang"); } catch (e) { return null; } },
+                set(v) { try { localStorage.setItem("lang", v); } catch (e) {} } };
+let LANG = store.get() || ((navigator.language || "").toLowerCase().startsWith("sv") ? "sv" : "en");
+if (!UI[LANG]) LANG = "en";
+const L = () => UI[LANG];
+const tr = (o, k) => (LANG !== "en" && o[LANG] && o[LANG][k]) || o[k];   // translated field, English fallback
+function langToggle() {
+  return `<div class="lang" role="group" aria-label="${L().lang}">${["en", "sv"].map(l =>
+    `<button type="button" data-lang="${l}" lang="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join("")}</div>`;
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pad = n => String(n).padStart(2, "0");
 const $ = id => document.getElementById(id);
@@ -166,19 +218,19 @@ const ARROW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 
 function renderGallery(w) {
   const ph = PHOTOS[w.no] || [], n = ph.length, multi = n > 1;
-  const slides = ph.map((v, k) => `<figure class="slide" id="slide-${k}" aria-label="Photo ${k + 1} of ${n}">
-      <button type="button" data-open="${k}" aria-label="Open photo ${k + 1} of ${n} full screen">
-        ${imgTag(v, k === 0 ? `${w.title} by ${EXHIBITION.artist}` : `${w.title}, photo ${k + 1}`, multi ? "(max-width: 560px) 80vw, 440px" : "(max-width: 560px) 92vw, 520px", k > 0)}
+  const slides = ph.map((v, k) => `<figure class="slide" id="slide-${k}" aria-label="${L().photo(k + 1, n)}">
+      <button type="button" data-open="${k}" aria-label="${L().open(k + 1, n)}">
+        ${imgTag(v, k === 0 ? L().by(tr(w, "title"), EXHIBITION.artist) : L().photoN(tr(w, "title"), k + 1), multi ? "(max-width: 560px) 80vw, 440px" : "(max-width: 560px) 92vw, 520px", k > 0)}
       </button></figure>`).join("");
-  return `<section class="gallery${multi ? " multi" : ""}" aria-roledescription="carousel" aria-label="Photos of ${esc(w.title)}">
+  return `<section class="gallery${multi ? " multi" : ""}" aria-roledescription="carousel" aria-label="${esc(L().photosOf(tr(w, "title")))}">
     ${multi ? `<span class="gcount" id="gcount">${ICON_PHOTOS}<span>1 / ${n}</span></span>` : ""}
     <div class="track" id="gtrack">${slides}</div>
     ${multi ? `<div class="gnav">
-        <button type="button" class="garrow" id="gprev" aria-label="Previous photo">${ARROW("M15 18l-6-6 6-6")}</button>
-        ${ph.map((_, k) => `<button type="button" class="dot" data-go="${k}" aria-label="Photo ${k + 1}"${k === 0 ? ' aria-current="true"' : ""}><span></span></button>`).join("")}
-        <button type="button" class="garrow" id="gnext" aria-label="Next photo">${ARROW("M9 18l6-6-6-6")}</button>
+        <button type="button" class="garrow" id="gprev" aria-label="${L().prevPhoto}">${ARROW("M15 18l-6-6 6-6")}</button>
+        ${ph.map((_, k) => `<button type="button" class="dot" data-go="${k}" aria-label="${L().photo(k + 1, n)}"${k === 0 ? ' aria-current="true"' : ""}><span></span></button>`).join("")}
+        <button type="button" class="garrow" id="gnext" aria-label="${L().nextPhoto}">${ARROW("M9 18l6-6-6-6")}</button>
       </div>
-      <p class="ghint">${n} photos · swipe or tap the arrows</p>` : ""}
+      <p class="ghint">${L().hint(n)}</p>` : ""}
   </section>`;
 }
 
@@ -208,9 +260,9 @@ function wireGallery(w) {
 let lastFocus = null;
 function openViewer(w, k) {
   const ph = PHOTOS[w.no], n = ph.length, vt = $("vtrack");
-  vt.innerHTML = ph.map((v, i) => `<div class="vslide">${imgTag(v, `${w.title}, photo ${i + 1}`, "100vw", i !== k)}</div>`).join("");
+  vt.innerHTML = ph.map((v, i) => `<div class="vslide">${imgTag(v, L().photoN(tr(w, "title"), i + 1), "100vw", i !== k)}</div>`).join("");
   lastFocus = document.activeElement; $("viewer").hidden = false; document.body.style.overflow = "hidden";
-  const setCount = () => { const i = Math.round(vt.scrollLeft / vt.clientWidth); $("vcount").textContent = `${w.title} · ${i + 1} / ${n}`; };
+  const setCount = () => { const i = Math.round(vt.scrollLeft / vt.clientWidth); $("vcount").textContent = `${tr(w, "title")} · ${i + 1} / ${n}`; };
   vt.scrollLeft = vt.clientWidth * k; setCount(); vt.onscroll = () => requestAnimationFrame(setCount);
   $("vclose").focus();
 }
@@ -228,16 +280,16 @@ function currentIndex() {
 
 function renderHome() {
   const cols = [0, 1, 2].map(c => WORKS.map((w, i) => i % 3 !== c ? "" :
-    `<a class="tile" href="#art-${pad(i + 1)}" aria-label="${esc(w.title)}, ${esc(w.no)}">
-       ${imgTag(PHOTOS[w.no][0], w.title, "34vw", i >= 6)}</a>`).join(""));
+    `<a class="tile" href="#art-${pad(i + 1)}" aria-label="${esc(tr(w, "title"))}, ${esc(w.no)}">
+       ${imgTag(PHOTOS[w.no][0], tr(w, "title"), "34vw", i >= 6)}</a>`).join(""));
   return `<div class="view">
     <section class="hero">
       <span class="kicker">${esc(EXHIBITION.artist)} · ${EXHIBITION.year}</span>
       <h1>${esc(EXHIBITION.name)}</h1>
-      <p>Tap a work to see its story</p>
+      <p>${L().tap}</p>
       <div class="rule"></div>
     </section>
-    <div class="grid" aria-label="All works">${cols.map(c => `<div class="col">${c}</div>`).join("")}</div>
+    <div class="grid" aria-label="${L().allWorks}">${cols.map(c => `<div class="col">${c}</div>`).join("")}</div>
   </div>`;
 }
 
@@ -246,18 +298,18 @@ function renderWork(i) {
   return `<article class="view sheet" aria-labelledby="t"><div class="sheet-in">
     <span class="kicker">${esc(EXHIBITION.name)} · ${esc(EXHIBITION.artist)}</span>
     ${renderGallery(w)}
-    <h1 id="t">${esc(w.title)}</h1>
+    <h1 id="t">${esc(tr(w, "title"))}</h1>
     <p class="byline">${esc(EXHIBITION.artist)} · ${EXHIBITION.year}</p>
     <div class="rule"></div>
     <dl class="facts">
-      <div class="row"><dt>Artwork no.</dt><dd>${esc(w.no)}</dd></div>
-      <div class="row"><dt>Medium</dt><dd>${esc(w.medium)}</dd></div>
-      <div class="row"><dt>Dimensions</dt><dd>${esc(w.size)}</dd></div>
-      <div class="row"><dt>Status</dt><dd>${esc(w.status)}</dd></div>
+      <div class="row"><dt>${L().no}</dt><dd>${esc(w.no)}</dd></div>
+      <div class="row"><dt>${L().medium}</dt><dd>${esc(tr(w, "medium"))}</dd></div>
+      <div class="row"><dt>${L().dims}</dt><dd>${esc(w.size)}</dd></div>
+      <div class="row"><dt>${L().status}</dt><dd>${esc(tr(w, "status"))}</dd></div>
     </dl>
-    <p class="story">${esc(w.story)}</p>
-    <p class="fine">Original, one-of-a-kind artwork, hand-signed by the artist. Exhibited at ${esc(EXHIBITION.name)}, ${esc(EXHIBITION.shown)}.</p>
-    <p class="fine"><b>Care</b>${esc(EXHIBITION.care)}</p>
+    <p class="story">${esc(tr(w, "story"))}</p>
+    <p class="fine">${esc(L().fine(EXHIBITION.name, tr(EXHIBITION, "shown")))}</p>
+    <p class="fine"><b>${L().care}</b>${esc(tr(EXHIBITION, "care"))}</p>
   </div></article>`;
 }
 
@@ -265,24 +317,31 @@ function renderPager(i) {
   const prev = i > 0 ? `href="#art-${pad(i)}"` : `aria-disabled="true"`;
   const next = i < N - 1 ? `href="#art-${pad(i + 2)}"` : `aria-disabled="true"`;
   $("pager-inner").innerHTML = `
-    <a class="pbtn" ${prev}><span aria-hidden="true">←</span> Previous</a>
-    <span class="pnum" aria-label="Work ${i + 1} of ${N}">${i + 1} / ${N}</span>
-    <a class="pbtn primary" ${next}>Next <span aria-hidden="true">→</span></a>`;
+    <a class="pbtn" ${prev}><span aria-hidden="true">←</span> ${L().prev}</a>
+    <span class="pnum" aria-label="${L().workOf(i + 1, N)}">${i + 1} / ${N}</span>
+    <a class="pbtn primary" ${next}>${L().next} <span aria-hidden="true">→</span></a>`;
 }
 
 function render() {
   const i = currentIndex();
   $("topbar").innerHTML = i >= 0
-    ? `<a class="back" href="#">${BACK}All works</a><span class="kicker">${i + 1} / ${N}</span>`
-    : `<span class="kicker">${esc(EXHIBITION.name)}</span><span class="kicker">${N} works</span>`;
+    ? `<a class="back" href="#">${BACK}${L().allWorks}</a><div class="tright"><span class="kicker">${i + 1} / ${N}</span>${langToggle()}</div>`
+    : `<span class="kicker">${esc(EXHIBITION.name)}</span><div class="tright"><span class="kicker">${L().works(N)}</span>${langToggle()}</div>`;
+  document.documentElement.lang = LANG;
+  $("vclose").textContent = L().close; $("viewer").setAttribute("aria-label", L().viewer); $("pager").setAttribute("aria-label", L().nav);
   $("app").innerHTML = i >= 0 ? renderWork(i) : renderHome();
   $("main").className = i >= 0 ? "work-page" : "";
   $("pager").hidden = i < 0;
   if (i >= 0) { renderPager(i); wireGallery(WORKS[i]); }
-  document.title = i >= 0 ? `${WORKS[i].title} · ${EXHIBITION.name}` : `${EXHIBITION.name} · ${EXHIBITION.artist}`;
+  document.title = i >= 0 ? `${tr(WORKS[i], "title")} · ${EXHIBITION.name}` : `${EXHIBITION.name} · ${EXHIBITION.artist}`;
 }
 
 $("vclose").addEventListener("click", closeViewer);
+$("topbar").addEventListener("click", e => {
+  const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === LANG) return;
+  LANG = b.dataset.lang; store.set(LANG); render();
+  const nb = document.querySelector(`[data-lang="${LANG}"]`); if (nb) nb.focus();
+});
 document.addEventListener("keydown", e => {
   if (!$("viewer").hidden) { if (e.key === "Escape") closeViewer(); return; }
   const i = currentIndex(); if (i < 0) return;
