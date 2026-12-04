@@ -29,7 +29,7 @@ def fit(c, text, font, size, maxw):
     while c.stringWidth(text, font, size) > maxw and size > 6: size -= 0.25
     return size
 
-INK, MUTED, ACCENT, RULE = (0.082, 0.086, 0.075), (0.33, 0.35, 0.31), (0.18, 0.36, 0.27), (0.8, 0.8, 0.78)
+INK, MUTED, ACCENT, RULE = (0.149, 0.133, 0.114), (0.36, 0.33, 0.29), (0.54, 0.42, 0.12), (0.72, 0.59, 0.24)
 c = canvas.Canvas("qr/print-labels-A4.pdf", pagesize=A4); W, H = A4
 # ---- Page 1: entrance poster (one QR to the home page with all works) ----
 q = qrcode.QRCode(error_correction=ERROR_CORRECT_Q, box_size=24, border=2); q.add_data(BASE); q.make(fit=True)
@@ -38,7 +38,7 @@ cx = W / 2
 c.setFillColorRGB(0.969, 0.969, 0.957); c.rect(0, 0, W, H, stroke=0, fill=1)
 c.setFillColorRGB(*MUTED); c.setFont("Helvetica-Bold", 11)
 c.drawCentredString(cx, H - 30*mm, f"{EX['artist'].upper()}  ·  {EX['year']}")
-c.setFillColorRGB(*INK); c.setFont("Times-Roman", 84); c.drawCentredString(cx, H - 62*mm, EX["en"]["name"])
+c.setFillColorRGB(*INK); c.setFont("Times-Roman", 84); c.drawCentredString(cx, H - 62*mm, EX["name"])
 c.setFillColorRGB(*MUTED); c.setFont("Helvetica", 15); c.drawCentredString(cx, H - 76*mm, "Welcome  ·  Välkommen")
 qs = 120*mm; qy = H - 88*mm - qs
 c.setFillColorRGB(1, 1, 1); c.roundRect(cx - qs/2 - 8*mm, qy - 8*mm, qs + 16*mm, qs + 16*mm, 6*mm, stroke=0, fill=1)
@@ -60,17 +60,16 @@ for i, w in enumerate(WORKS):
     p = 6*mm; qs = 36*mm; qx = x + lw - p - qs + 2.5*mm
     tx = x + p; top = y + lh - p; textw = qx - tx - 1*mm
     c.setFillColorRGB(*MUTED); c.setFont("Helvetica-Bold", 6.5)
-    c.drawString(tx, top - 2*mm, f"{EX['en']['name'].upper()}  ·  {EX['artist'].upper()}")
+    c.drawString(tx, top - 2*mm, f"{EX['name'].upper()}  ·  {EX['artist'].upper()}")
     c.setStrokeColorRGB(*INK); c.setLineWidth(.8); c.line(tx, top - 4*mm, x + lw - p, top - 4*mm)
     c.drawImage(ImageReader(pngs[i]), qx, top - 6*mm - qs, qs, qs)
-    num = f"{EX['initial']}-{EX['year']}-{i+1:03d}"
+    num = w["no"]
     c.setFillColorRGB(*ACCENT); sz = fit(c, num, "Helvetica-Bold", 18, textw); c.setFont("Helvetica-Bold", sz); c.drawString(tx, top - 13*mm, num)
-    en, sv = w["en"]["title"], w["sv"]["title"]
     c.setFillColorRGB(*INK)
-    s = fit(c, en, "Times-Roman", 15, textw); c.setFont("Times-Roman", s); c.drawString(tx, top - 22*mm, en)
-    if sv != en:
-        s = fit(c, sv, "Times-Italic", 12, textw); c.setFont("Times-Italic", s); c.drawString(tx, top - 27.5*mm, sv)
-    c.setFillColorRGB(*MUTED); c.setFont("Helvetica", 9); c.drawString(tx, top - 34*mm, f"{EX['artist']}, {EX['year']}")
+    s = fit(c, w["title"], "Times-Bold", 15, textw); c.setFont("Times-Bold", s); c.drawString(tx, top - 22*mm, w["title"])
+    med = f'{w["medium"]} · {w["size"]}'
+    s = fit(c, med, "Times-Italic", 11, textw); c.setFont("Times-Italic", s); c.drawString(tx, top - 27.5*mm, med)
+    c.setFillColorRGB(*MUTED); c.setFont("Helvetica", 9); c.drawString(tx, top - 34*mm, f"{EX['artist']} · {EX['year']}")
     by = y + p
     c.setStrokeColorRGB(*RULE); c.setLineWidth(.4); c.line(tx, by + 9*mm, x + lw - p, by + 9*mm)
     c.setFillColorRGB(*INK); c.setFont("Helvetica-Bold", 8.5); c.drawString(tx, by + 3.6*mm, "Scan for the story →")
