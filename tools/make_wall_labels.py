@@ -101,12 +101,13 @@ for i, w in enumerate(WORKS):
     spaced(c, qc, 238, "ELLER SE MER", "Sans-M", 5.6, 1.3, MUTED, True)
 
     # price row
-    spaced(c, L, 271, "PRICE · PRIS", "Sans-SB", 6.3, 2.1, GOLD)
-    p = price(w); ps = fit(c, p, "Serif", 15, 200)
-    c.setFillColor(INK); c.setFont("Serif", ps); pw = c.stringWidth(p, "Serif", ps)
-    px = W - 30 - pw; c.drawString(px, y(271), p)
+    # price written on the dotted line, right after the label, with generous air around it
+    lw = spaced(c, L, 271, "PRICE · PRIS", "Sans-SB", 6.3, 2.1, GOLD)
+    x0 = L + lw + 12; px = x0 + 22
     c.setStrokeColor(MUTED); c.setLineWidth(0.4); c.setDash(0.6, 1.4)
-    c.line(L + 82, y(272), px - 10, y(272)); c.setDash()
+    c.line(x0, y(273), W - 30, y(273)); c.setDash()
+    p = price(w); ps = fit(c, p, "Serif", 15, W - 30 - px - 12)
+    c.setFillColor(INK); c.setFont("Serif", ps); c.drawString(px, y(270), p)
     c.showPage()
 c.save()
 print(f"{len(WORKS)} labels -> qr/wall-labels-First-Light.pdf")
