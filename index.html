@@ -58,6 +58,12 @@ header.top .wrap { height: var(--nav-h); display: flex; align-items: center; jus
 .tile img { display: block; width: 100%; height: auto; }
 @media (hover: hover) { .tile img { transition: transform .4s cubic-bezier(.2,0,0,1); } .tile:hover img { transform: scale(1.03); } }
 
+.ph-tile, .ph-slide { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; background: #e7e2d6; color: var(--muted); padding: 10px; }
+.ph-tile { aspect-ratio: 4 / 5; }
+.ph-tile span { font-family: var(--serif); font-size: 0.95rem; line-height: 1.15; color: var(--ink); }
+.ph-tile small, .ph-slide small { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.ph-slide { height: min(52vh, 460px); margin: 4px 22px 14px; }
+.ph-slide span { font-family: var(--serif); font-size: 1.4rem; color: var(--ink); }
 /* Artwork sheet (coded from the print design) */
 main.work-page { padding-bottom: calc(var(--pager-h) + env(safe-area-inset-bottom, 0px) + 16px); }
 .sheet { background: var(--paper); border: 1px solid var(--gold-line); padding: 6px; margin-top: 4px; }
@@ -138,36 +144,43 @@ const EXHIBITION = {
   sv: { shown: "december 2026",
         care: "Undvik direkt solljus och fukt. Damma försiktigt med en mjuk, torr trasa. Använd inte vatten eller rengöringsmedel." }
 };
+// price: SEK as a number, or null = price on request. sample: true = shown for commissions, not for sale.
 // Photos: put them in raw/, list them in raw/photos.json, run tools/prepare_photos.py (writes photos.js).
 const WORKS = [
-  { no: "MA-2026-001", title: "Bloom, in Pieces", medium: "Oil on canvas", size: "100 × 80 cm", status: "Available",
+  { no: "MA-2026-001", title: "Bloom, in Pieces", medium: "Oil on canvas", size: "100 × 80 cm", status: "Available", price: 39999,
     story: "The vase was whole once. Now its flowers drift across the squares of the sky, some still blooming, some melting into red. Nothing is lost here. Everything has simply become part of the larger picture.",
     sv: { title: "Blomning, i bitar", medium: "Olja på duk", status: "Tillgänglig",
           story: "Vasen var en gång hel. Nu driver dess blommor över himlens rutor, några blommar fortfarande, andra smälter samman med det röda. Här går ingenting förlorat. Allt har helt enkelt blivit en del av den större bilden." } },
-  { no: "MA-2026-002", title: "Fingerprints of Time", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available",
+  { no: "MA-2026-002", title: "Fingerprints of Time", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available", price: 11990,
     story: "A tree keeps every year inside it: the storms, the quiet seasons, the slow growth. Cut it open and the story is there, the same way a fingerprint tells who we are. These lines are that memory, glowing in the dark.",
     sv: { title: "Tidens fingeravtryck", medium: "Akryl på duk", status: "Tillgänglig",
           story: "Ett träd bär varje år inom sig: stormarna, de stilla årstiderna, den långsamma tillväxten. Såga igenom det och berättelsen finns där, på samma sätt som ett fingeravtryck berättar vilka vi är. De här linjerna är det minnet, som lyser i mörkret." } },
-  { no: "MA-2026-003", title: "Curtain Call", medium: "Acrylic on canvas", size: "100 × 70 cm", status: "Available",
+  { no: "MA-2026-003", title: "Curtain Call", medium: "Acrylic on canvas", size: "100 × 70 cm", status: "Available", price: 18870,
     story: "She stands with her back to us, calm and certain. The evening is ending, the gloves are coming off, and whatever she carries stays her own. Strength doesn't always face the room.",
     sv: { title: "Ridåfall", medium: "Akryl på duk", status: "Tillgänglig",
           story: "Hon står med ryggen mot oss, lugn och säker. Kvällen lider mot sitt slut, handskarna åker av, och det hon bär på förblir hennes eget. Styrka vänder sig inte alltid mot rummet." } },
-  { no: "MA-2026-004", title: "The Hour Between", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available",
+  { no: "MA-2026-004", title: "The Hour Between", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available", price: 13279,
     story: "Neither day nor night: the hour when orange light spills into violet dusk and the sky cannot decide where it belongs. The last sparks of the day fall like drops of color, still warm.",
     sv: { title: "Timmen däremellan", medium: "Akryl på duk", status: "Tillgänglig",
           story: "Varken dag eller natt: timmen då orange ljus rinner ut i violett skymning och himlen inte kan bestämma sig för var den hör hemma. Dagens sista gnistor faller som färgdroppar, ännu varma." } },
-  { no: "MA-2026-005", title: "Between Us", medium: "Acrylic and gold leaf on canvas", size: "60 × 60 cm", status: "Available",
+  { no: "MA-2026-005", title: "Between Us", medium: "Acrylic and gold leaf on canvas", size: "60 × 60 cm", status: "Available", price: 7350,
     story: "Some words are too precious to be spoken aloud. So she wrote them in gold and set them inside a moon, where only those who look closely can find them.",
     sv: { title: "Oss emellan", medium: "Akryl och bladguld på duk", status: "Tillgänglig",
           story: "Vissa ord är för dyrbara för att sägas högt. Därför skrev hon dem i guld och lade dem i en måne, där bara den som tittar noga kan hitta dem." } },
-  { no: "MA-2026-006", title: "Half Light", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available",
+  { no: "MA-2026-006", title: "Half Light", medium: "Acrylic on canvas", size: "100 × 80 cm", status: "Available", price: 12559,
     story: "He has no face, only angles, the way a thought has no shape until someone says it. Half of him stands in light, half in the dark, and thin gold lines still map out who he might become.",
     sv: { title: "Halvdager", medium: "Akryl på duk", status: "Tillgänglig",
           story: "Han har inget ansikte, bara vinklar, så som en tanke saknar form tills någon uttalar den. Ena halvan av honom står i ljuset, den andra i mörkret, och tunna guldlinjer kartlägger fortfarande vem han skulle kunna bli." } },
-  { no: "MA-2026-007", title: "Winter, Framed", medium: "Acrylic and fabric on canvas", size: "100 × 50 cm", status: "Available",
+  { no: "MA-2026-007", title: "Winter, Framed", medium: "Acrylic and fabric on canvas", size: "100 × 50 cm", status: "Available", price: 6489,
     story: "Snow falls and folds over the land until it looks like soft fabric. Here that stillness is held inside a red frame, like a warm room looking out at the cold.",
     sv: { title: "Vinter, inramad", medium: "Akryl och textil på duk", status: "Tillgänglig",
-          story: "Snön faller och lägger sig i veck över landskapet tills det liknar mjukt tyg. Här hålls stillheten inom en röd ram, som ett varmt rum som blickar ut mot kylan." } }
+          story: "Snön faller och lägger sig i veck över landskapet tills det liknar mjukt tyg. Här hålls stillheten inom en röd ram, som ett varmt rum som blickar ut mot kylan." } },
+  { no: "MA-2026-008", title: "Portrait on Commission", medium: "Painted to order", size: "Size of your choice",
+    status: "Sample · not for sale", price: null, sample: true,
+    story: "This portrait is a sample of the artist's commission work and is not for sale. Mahshad paints portraits to order: size, style and price are agreed with you. Scan to order your own.",
+    sv: { title: "Porträtt på beställning", medium: "Målas på beställning", size: "Valfri storlek",
+          status: "Provverk · ej till salu",
+          story: "Det här porträttet är ett provverk som visar konstnärens beställningsarbeten och är inte till salu. Mahshad målar porträtt på beställning: storlek, stil och pris bestäms tillsammans med dig. Skanna för att beställa ditt eget." } }
 ];
 // ===== END EDIT =====
 
@@ -182,7 +195,8 @@ const UI = {
         hint: n => `${n} photos · swipe or tap the arrows`, photo: (k, n) => `Photo ${k} of ${n}`,
         open: (k, n) => `Open photo ${k} of ${n} full screen`, photosOf: t => `Photos of ${t}`,
         by: (t, a) => `${t} by ${a}`, photoN: (t, k) => `${t}, photo ${k}`, workOf: (i, n) => `Work ${i} of ${n}`,
-        close: "Close", viewer: "Photo viewer", nav: "Artworks", lang: "Language" },
+        close: "Close", viewer: "Photo viewer", nav: "Artworks", lang: "Language",
+        price: "Price", onRequest: "On request", soon: "Photo coming soon" },
   sv: { allWorks: "Alla verk", works: n => `${n} verk`, tap: "Tryck på ett verk för att läsa dess berättelse",
         no: "Verknr", medium: "Teknik", dims: "Mått", status: "Status", care: "Skötsel",
         fine: (name, when) => `Unikt originalverk, signerat för hand av konstnären. Visat på utställningen ${name}, ${when}.`,
@@ -190,7 +204,8 @@ const UI = {
         hint: n => `${n} foton · svep eller tryck på pilarna`, photo: (k, n) => `Foto ${k} av ${n}`,
         open: (k, n) => `Öppna foto ${k} av ${n} i helskärm`, photosOf: t => `Foton av ${t}`,
         by: (t, a) => `${t} av ${a}`, photoN: (t, k) => `${t}, foto ${k}`, workOf: (i, n) => `Verk ${i} av ${n}`,
-        close: "Stäng", viewer: "Bildvisare", nav: "Konstverk", lang: "Språk" }
+        close: "Stäng", viewer: "Bildvisare", nav: "Konstverk", lang: "Språk",
+        price: "Pris", onRequest: "Enligt överenskommelse", soon: "Foto kommer snart" }
 };
 const store = { get() { try { return localStorage.getItem("lang"); } catch (e) { return null; } },
                 set(v) { try { localStorage.setItem("lang", v); } catch (e) {} } };
@@ -198,6 +213,8 @@ let LANG = store.get() || ((navigator.language || "").toLowerCase().startsWith("
 if (!UI[LANG]) LANG = "en";
 const L = () => UI[LANG];
 const tr = (o, k) => (LANG !== "en" && o[LANG] && o[LANG][k]) || o[k];   // translated field, English fallback
+const priceText = w => w.price == null ? L().onRequest : `${w.price.toLocaleString("sv-SE").replace(/\s/g, "\u00a0")} SEK`;
+const placeholder = (w, cls) => `<div class="${cls}" role="img" aria-label="${esc(tr(w, "title"))}"><span>${esc(tr(w, "title"))}</span><small>${L().soon}</small></div>`;
 function langToggle() {
   return `<div class="lang" role="group" aria-label="${L().lang}">${["en", "sv"].map(l =>
     `<button type="button" data-lang="${l}" lang="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join("")}</div>`;
@@ -218,6 +235,7 @@ const ARROW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 
 function renderGallery(w) {
   const ph = PHOTOS[w.no] || [], n = ph.length, multi = n > 1;
+  if (!n) return `<section class="gallery">${placeholder(w, "ph-slide")}</section>`;
   const slides = ph.map((v, k) => `<figure class="slide" id="slide-${k}" aria-label="${L().photo(k + 1, n)}">
       <button type="button" data-open="${k}" aria-label="${L().open(k + 1, n)}">
         ${imgTag(v, k === 0 ? L().by(tr(w, "title"), EXHIBITION.artist) : L().photoN(tr(w, "title"), k + 1), multi ? "(max-width: 560px) 80vw, 440px" : "(max-width: 560px) 92vw, 520px", k > 0)}
@@ -281,7 +299,7 @@ function currentIndex() {
 function renderHome() {
   const cols = [0, 1, 2].map(c => WORKS.map((w, i) => i % 3 !== c ? "" :
     `<a class="tile" href="#art-${pad(i + 1)}" aria-label="${esc(tr(w, "title"))}, ${esc(w.no)}">
-       ${imgTag(PHOTOS[w.no][0], tr(w, "title"), "34vw", i >= 6)}</a>`).join(""));
+       ${PHOTOS[w.no] ? imgTag(PHOTOS[w.no][0], tr(w, "title"), "34vw", i >= 6) : placeholder(w, "ph-tile")}</a>`).join(""));
   return `<div class="view">
     <section class="hero">
       <span class="kicker">${esc(EXHIBITION.artist)} · ${EXHIBITION.year}</span>
@@ -304,11 +322,12 @@ function renderWork(i) {
     <dl class="facts">
       <div class="row"><dt>${L().no}</dt><dd>${esc(w.no)}</dd></div>
       <div class="row"><dt>${L().medium}</dt><dd>${esc(tr(w, "medium"))}</dd></div>
-      <div class="row"><dt>${L().dims}</dt><dd>${esc(w.size)}</dd></div>
+      <div class="row"><dt>${L().dims}</dt><dd>${esc(tr(w, "size"))}</dd></div>
       <div class="row"><dt>${L().status}</dt><dd>${esc(tr(w, "status"))}</dd></div>
+      <div class="row"><dt>${L().price}</dt><dd>${esc(priceText(w))}</dd></div>
     </dl>
     <p class="story">${esc(tr(w, "story"))}</p>
-    <p class="fine">${esc(L().fine(EXHIBITION.name, tr(EXHIBITION, "shown")))}</p>
+    ${w.sample ? "" : `<p class="fine">${esc(L().fine(EXHIBITION.name, tr(EXHIBITION, "shown")))}</p>`}
     <p class="fine"><b>${L().care}</b>${esc(tr(EXHIBITION, "care"))}</p>
   </div></article>`;
 }
