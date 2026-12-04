@@ -1,4 +1,4 @@
-"""Bilingual (EN + SV) wall labels in the First Light print design, one label per page,
+"""Bilingual (EN + SV) wall labels in the First Light print design, one label per A5 landscape page,
 with each work's QR code. Data comes from index.html, so the site and the labels never disagree.
 Run from the repo root:  python3 tools/make_wall_labels.py   -> qr/wall-labels-First-Light.pdf
 Needs: node, pip install "qrcode[pil]" reportlab. Fonts (OFL) are in tools/fonts/.
@@ -9,6 +9,7 @@ from qrcode.constants import ERROR_CORRECT_Q
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.pagesizes import A5, landscape
 from reportlab.lib.utils import ImageReader, simpleSplit
 
 BASE = "https://kanaan-dvlps.github.io/art-exhibition/"
@@ -21,15 +22,21 @@ for name, f in [("Serif", "Cardo-Regular"), ("Serif-B", "Cardo-Bold"), ("Serif-I
                 ("Sans-M", "Montserrat-Medium"), ("Sans-SB", "Montserrat-SemiBold")]:
     pdfmetrics.registerFont(TTFont(name, f"tools/fonts/{f}.ttf"))
 
-W, H = 420, 298.08                      # page size of the original design (148 x 105 mm)
-SV_GOLD = (0.69, 0.57, 0.31)            # Swedish lines: one shade lighter than English
-GOLD, INK, MUTED, SV_INK = (0.541, 0.416, 0.122), (0.149, 0.133, 0.114), (0.357, 0.329, 0.286), (0.43, 0.40, 0.36)
-L = 30                                   # left text edge
-QX, QTOP, QS = 278.4, 78.7, 112.3        # QR box (top-left origin), same place as the design
-TEXT_W = QX - L - 16
+# The card is drawn in A6-landscape units (the original design's 148 x 105 mm) and scaled up to
+# A5 landscape (210 x 148 mm), so one card fills one sheet. Below, 1 unit = 1.414 pt on paper.
+PAGE = landscape(A5)
+SCALE = PAGE[0] / 420.945
+W, H = PAGE[0] / SCALE, PAGE[1] / SCALE
+F = 16                                   # outer frame inset: 8 mm on paper, clear of any printer's margin
+GOLD, INK, MUTED = (0.541, 0.416, 0.122), (0.149, 0.133, 0.114), (0.357, 0.329, 0.286)
+SV_GOLD, SV_INK = (0.69, 0.57, 0.31), (0.43, 0.40, 0.36)   # Swedish: one shade lighter than English
+L = F + 20                               # text edge
+QS = 104                                 # QR size (~52 mm printed)
+QX, QTOP = W - L - QS, 96                # QR box, top-left origin
+TEXT_W = QX - L - 18
 
 def sv(w, k): return (w.get("sv") or {}).get(k) or w[k]
-def y(top): return H - top              # design coordinates are top-down
+def y(top): return H - top              # layout is written top-down
 
 def spaced(c, x, top, text, font, size, track, color, center=False):
     """Letter-spaced caps, like the design's kickers."""
@@ -44,8 +51,7 @@ def fit(c, text, font, size, maxw):
     while c.stringWidth(text, font, size) > maxw and size > 6: size -= 0.25
     return size
 
-def price(w):
-    return f'{w["price"]:,}'.replace(",", " ") + " SEK"
+def price(w): return f'{w["price"]:,}'.replace(",", " ") + " SEK"
 
 def paragraph(c, text, top, font, size, lead, color):
     c.setFillColor(color); c.setFont(font, size)
@@ -53,63 +59,73 @@ def paragraph(c, text, top, font, size, lead, color):
         c.drawString(L, y(top), line); top += lead
     return top
 
-c = canvas.Canvas("qr/wall-labels-First-Light.pdf", pagesize=(W, H))
+STORY_FS = {}
+def story_fit(c, w, top0):
+    fs = 10.0
+    while fs > 7.5:
+        h = len(simpleSplit(w["story"], "Serif-I", fs, TEXT_W)) + len(simpleSplit(sv(w, "story"), "Serif-I", fs, TEXT_W))
+        if top0 - 1 + h * fs * 1.22 + 7 <= H - F - 48: break
+        fs -= 0.25
+    return fs
+_c = canvas.Canvas(io.BytesIO())
+_sizes = [story_fit(_c, w, 107 + 12 + 19 + 22) for w in WORKS if not w.get("sample")]
+STORY_FS = {w["no"]: min(_sizes) for w in WORKS if not w.get("sample")}   # same story size on every sale card
+
+c = canvas.Canvas("qr/wall-labels-First-Light.pdf", pagesize=PAGE)
 c.setTitle("First Light · Wall labels"); c.setAuthor(EX["artist"])
 for i, w in enumerate(WORKS):
+    c.scale(SCALE, SCALE)
     # frame: double gold rule
-    c.setStrokeColor(GOLD); c.setLineWidth(0.9); c.rect(8.2, 8.2, W - 16.4, H - 16.4)
-    c.setLineWidth(0.6); c.rect(11.6, 11.6, W - 23.2, H - 23.2)
+    c.setStrokeColor(GOLD); c.setLineWidth(0.9); c.rect(F, F, W - 2 * F, H - 2 * F)
+    c.setLineWidth(0.6); c.rect(F + 3.4, F + 3.4, W - 2 * F - 6.8, H - 2 * F - 6.8)
 
-    spaced(c, L, 32, f'{EX["name"].upper()} · {EX["artist"].upper()}', "Sans-SB", 6.3, 2.1, GOLD)
-    s = fit(c, w["title"], "Serif-B", 24, TEXT_W); c.setFillColor(INK); c.setFont("Serif-B", s); c.drawString(L, y(58), w["title"])
+    spaced(c, L, 40, f'{EX["name"].upper()} · {EX["artist"].upper()}', "Sans-SB", 6.3, 2.1, GOLD)
+    c.setFillColor(INK); c.setFont("Serif-B", fit(c, w["title"], "Serif-B", 24, TEXT_W)); c.drawString(L, y(66), w["title"])
     st = sv(w, "title")
     if st != w["title"]:
-        c.setFillColor(SV_INK); c.setFont("Serif-I", fit(c, st, "Serif-I", 13, TEXT_W)); c.drawString(L, y(74), st)
-    c.setStrokeColor(GOLD); c.setLineWidth(1.6); c.line(L, y(82), L + 39, y(82))
+        c.setFillColor(SV_INK); c.setFont("Serif-I", fit(c, st, "Serif-I", 13, TEXT_W)); c.drawString(L, y(82), st)
+    c.setStrokeColor(GOLD); c.setLineWidth(1.6); c.line(L, y(91), L + 39, y(91))
 
-    # every Swedish line sits under its English line, one shade lighter
+    # facts as separate groups with air between them; each Swedish line under its English line
     def pair(top, en, sv_, size=11):
         c.setFillColor(INK); c.setFont("Serif", fit(c, en, "Serif", size, TEXT_W)); c.drawString(L, y(top), en)
         if sv_ != en:
             top += 12; c.setFillColor(SV_INK); c.setFont("Serif", fit(c, sv_, "Serif", size - 1, TEXT_W)); c.drawString(L, y(top), sv_)
-        return top + 13
-    t = pair(97, w["medium"], sv(w, "medium"))
-    t = pair(t, w["size"] if w.get("sample") else f'{w["size"]} · {EX["year"]}',
-             sv(w, "size") if w.get("sample") else f'{w["size"]} · {EX["year"]}')
-    t -= 1
-    nw = spaced(c, L, t, w["no"], "Sans-M", 6.3, 1.4, MUTED)
-    if w.get("sample"):   # not-for-sale note after the number, Swedish under it
-        x0 = L + nw + 10
-        spaced(c, x0, t, "NOT FOR SALE", "Sans-SB", 6.3, 1.4, GOLD)
-        t += 9; spaced(c, x0, t, "EJ TILL SALU", "Sans-SB", 6.3, 1.4, SV_GOLD)
+        return top
+    t = pair(107, w["medium"], sv(w, "medium"))
+    sz = w["size"] if w.get("sample") else f'{w["size"]} · {EX["year"]}'
+    t = pair(t + 19, sz, sv(w, "size") if w.get("sample") else sz)
 
     # stories: English, then Swedish; shrink together until both fit above the price row
-    top0, fs = t + 15, 10.0
+    top0, fs = t + 22, STORY_FS.get(w["no"], 10.0)
     while True:
         lead = fs * 1.22
         h = len(simpleSplit(w["story"], "Serif-I", fs, TEXT_W)) + len(simpleSplit(sv(w, "story"), "Serif-I", fs, TEXT_W))
-        if top0 - 1 + h * lead + 6 <= 254 or fs <= 7.5: break
+        if top0 - 1 + h * lead + 7 <= H - F - 48 or fs <= 7.5: break
         fs -= 0.25
     top = paragraph(c, w["story"], top0, "Serif-I", fs, lead, INK)
-    paragraph(c, sv(w, "story"), top + 6, "Serif-I", fs, lead, SV_INK)
+    paragraph(c, sv(w, "story"), top + 7, "Serif-I", fs, lead, SV_INK)
 
-    # QR
+    # artwork number above the QR; nothing written under it
+    spaced(c, QX + QS / 2, QTOP - 9, w["no"], "Sans-M", 6.8, 1.8, MUTED, True)
+    if w.get("sample"):   # not-for-sale note above the number, in the QR column
+        spaced(c, QX + QS / 2, QTOP - 34, "NOT FOR SALE", "Sans-SB", 6.3, 1.8, GOLD, True)
+        spaced(c, QX + QS / 2, QTOP - 25, "EJ TILL SALU", "Sans-SB", 6.3, 1.8, SV_GOLD, True)
     q = qrcode.QRCode(error_correction=ERROR_CORRECT_Q, box_size=20, border=2)
     q.add_data(f"{BASE}#art-{i+1:02d}"); q.make(fit=True)
     png = io.BytesIO(); q.make_image().convert("1").save(png, "PNG"); png.seek(0)
     c.drawImage(ImageReader(png), QX, y(QTOP + QS), QS, QS)
-    # no call-to-action text under the QR: it only leads to the work's page
 
-    # price: no dotted line, just the figure after the label with generous air; Swedish under English
-    lw = spaced(c, L, 266, "PRICE", "Sans-SB", 6.3, 2.1, GOLD)
-    spaced(c, L, 275, "PRIS", "Sans-SB", 6.3, 2.1, SV_GOLD)
+    # price: the figure after the label with generous air; Swedish under English
+    pt = H - F - 26
+    lw = spaced(c, L, pt - 4, "PRICE", "Sans-SB", 6.3, 2.1, GOLD)
+    spaced(c, L, pt + 5, "PRIS", "Sans-SB", 6.3, 2.1, SV_GOLD)
     px = L + lw + 34
-    c.setFillColor(INK)
     if w.get("price") is None:
-        c.setFont("Serif", 15); c.drawString(px, y(267), "On request")
-        c.setFillColor(SV_INK); c.setFont("Serif", 11); c.drawString(px, y(280), "Enligt överenskommelse")
+        c.setFillColor(INK); c.setFont("Serif", 15); c.drawString(px, y(pt - 3), "On request")
+        c.setFillColor(SV_INK); c.setFont("Serif", 11); c.drawString(px, y(pt + 10), "Enligt överenskommelse")
     else:
-        c.setFont("Serif", 15); c.drawString(px, y(272), price(w))
+        c.setFillColor(INK); c.setFont("Serif", 15); c.drawString(px, y(pt + 2), price(w))
     c.showPage()
 c.save()
-print(f"{len(WORKS)} labels -> qr/wall-labels-First-Light.pdf")
+print(f"{len(WORKS)} labels (A5 landscape) -> qr/wall-labels-First-Light.pdf")
