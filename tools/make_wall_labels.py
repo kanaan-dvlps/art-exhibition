@@ -107,13 +107,16 @@ for i, w in enumerate(WORKS):
     paragraph(c, sv(w, "story"), top + 7, "Serif-I", fs, lead, SV_INK)
 
     # artwork number above the QR; nothing written under it
-    spaced(c, QX + QS / 2, QTOP - 9, w["no"], "Sans-M", 6.8, 1.8, MUTED, True)
     if w.get("sample"):   # not-for-sale note above the number, in the QR column
-        spaced(c, QX + QS / 2, QTOP - 34, "NOT FOR SALE", "Sans-SB", 6.3, 1.8, GOLD, True)
-        spaced(c, QX + QS / 2, QTOP - 25, "EJ TILL SALU", "Sans-SB", 6.3, 1.8, SV_GOLD, True)
+        spaced(c, QX + QS / 2, QTOP - 30, "NOT FOR SALE", "Sans-SB", 6.3, 1.8, GOLD, True)
+        spaced(c, QX + QS / 2, QTOP - 21, "EJ TILL SALU", "Sans-SB", 6.3, 1.8, SV_GOLD, True)
     q = qrcode.QRCode(error_correction=ERROR_CORRECT_Q, box_size=20, border=2)
     q.add_data(f"{BASE}#art-{i+1:02d}"); q.make(fit=True)
     png = io.BytesIO(); q.make_image().convert("1").save(png, "PNG"); png.seek(0)
+    # artwork number spans exactly the QR's visible width (the QR image has a 2-module white border)
+    mods = q.modules_count; qv = QS * mods / (mods + 4); qx0 = QX + QS * 2 / (mods + 4)
+    nf = 8.0; glyphs = sum(c.stringWidth(ch, "Sans-M", nf) for ch in w["no"])
+    spaced(c, qx0, QTOP - 2, w["no"], "Sans-M", nf, (qv - glyphs) / (len(w["no"]) - 1), MUTED)
     c.drawImage(ImageReader(png), QX, y(QTOP + QS), QS, QS)
 
     # price: the figure after the label with generous air; Swedish under English
