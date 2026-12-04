@@ -38,7 +38,7 @@ RULE  = HexColor("#7A5C22")   # rule under the title
 SV_INK, SV_GOLD = MUTED, HexColor("#A08E6A")   # Swedish lines: one shade lighter than their English line
 L = F + 20                               # text edge
 QS = 104                                 # QR size (~52 mm printed)
-QX, QTOP = W - L - QS, 96                # QR box, top-left origin
+QX, QTOP = W - L - QS, 104               # QR box, top-left origin
 TEXT_W = QX - L - 18
 
 def sv(w, k): return (w.get("sv") or {}).get(k) or w[k]
@@ -70,11 +70,11 @@ def story_fit(c, w, top0):
     fs = 11.5
     while fs > 8.5:
         h = len(simpleSplit(w["story"], "Serif-I", fs, TEXT_W)) + len(simpleSplit(sv(w, "story"), "Serif-I", fs, TEXT_W))
-        if top0 - 1 + h * fs * 1.22 + 7 <= H - F - 48: break
+        if top0 - 1 + h * fs * 1.22 + 7 <= H - F - 43: break
         fs -= 0.25
     return fs
 _c = canvas.Canvas(io.BytesIO())
-_sizes = [story_fit(_c, w, 107 + 12 + 19 + 22) for w in WORKS if not w.get("sample")]
+_sizes = [story_fit(_c, w, 118 + 12 + 19 + 22) for w in WORKS if not w.get("sample")]
 STORY_FS = {w["no"]: min(_sizes) for w in WORKS if not w.get("sample")}   # same story size on every sale card
 
 c = canvas.Canvas("qr/wall-labels-First-Light.pdf", pagesize=PAGE)
@@ -86,11 +86,11 @@ for i, w in enumerate(WORKS):
     c.setLineWidth(0.6); c.rect(F + 3.4, F + 3.4, W - 2 * F - 6.8, H - 2 * F - 6.8)
 
     spaced(c, L, 40, f'{EX["name"].upper()} · {EX["artist"].upper()}', "Sans-SB", 6.3, 2.1, GOLD)
-    c.setFillColor(INK); c.setFont("Serif-B", fit(c, w["title"], "Serif-B", 27, TEXT_W)); c.drawString(L, y(66), w["title"])
+    c.setFillColor(INK); c.setFont("Serif-B", fit(c, w["title"], "Serif-B", 27, TEXT_W)); c.drawString(L, y(77), w["title"])
     st = sv(w, "title")
     if st != w["title"]:
-        c.setFillColor(SV_INK); c.setFont("Serif-I", fit(c, st, "Serif-I", 14.5, TEXT_W)); c.drawString(L, y(82), st)
-    c.setStrokeColor(RULE); c.setLineWidth(1.6); c.line(L, y(91), L + 39, y(91))
+        c.setFillColor(SV_INK); c.setFont("Serif-I", fit(c, st, "Serif-I", 14.5, TEXT_W)); c.drawString(L, y(93), st)
+    c.setStrokeColor(RULE); c.setLineWidth(1.6); c.line(L, y(102), L + 39, y(102))
 
     # facts as separate groups with air between them; each Swedish line under its English line
     def pair(top, en, sv_, size=12.5):
@@ -98,7 +98,7 @@ for i, w in enumerate(WORKS):
         if sv_ != en:
             top += 12; c.setFillColor(SV_INK); c.setFont("Serif", fit(c, sv_, "Serif", size - 1, TEXT_W)); c.drawString(L, y(top), sv_)
         return top
-    t = pair(107, w["medium"], sv(w, "medium"))
+    t = pair(118, w["medium"], sv(w, "medium"))
     sz = w["size"] if w.get("sample") else f'{w["size"]} · {EX["year"]}'
     t = pair(t + 19, sz, sv(w, "size") if w.get("sample") else sz)
 
@@ -107,7 +107,7 @@ for i, w in enumerate(WORKS):
     while True:
         lead = fs * 1.22
         h = len(simpleSplit(w["story"], "Serif-I", fs, TEXT_W)) + len(simpleSplit(sv(w, "story"), "Serif-I", fs, TEXT_W))
-        if top0 - 1 + h * lead + 7 <= H - F - 48 or fs <= 7.5: break
+        if top0 - 1 + h * lead + 7 <= H - F - 43 or fs <= 7.5: break
         fs -= 0.25
     top = paragraph(c, w["story"], top0, "Serif-I", fs, lead, INK)
     paragraph(c, sv(w, "story"), top + 7, "Serif-I", fs, lead, SV_INK)
@@ -126,7 +126,7 @@ for i, w in enumerate(WORKS):
     c.drawImage(ImageReader(png), QX, y(QTOP + QS), QS, QS)
 
     # price: the figure after the label with generous air; Swedish under English
-    pt = H - F - 26
+    pt = H - F - 22
     lw = spaced(c, L, pt - 4, "PRICE", "Sans-SB", 6.3, 2.1, MUTED)
     spaced(c, L, pt + 5, "PRIS", "Sans-SB", 6.3, 2.1, SV_GOLD)
     px = L + lw + 34
