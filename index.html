@@ -144,7 +144,7 @@ const EXHIBITION = {
   sv: { shown: "december 2026",
         care: "Undvik direkt solljus och fukt. Damma försiktigt med en mjuk, torr trasa. Använd inte vatten eller rengöringsmedel." }
 };
-// price: SEK as a number, null = price on request, false = not set yet (row hidden). sample: true = shown for commissions, not for sale.
+// price: SEK as a number, null = price on request, false = not set yet (row hidden). perPanel: true = the price is for each panel. sample: true = shown for commissions, not for sale.
 // Photos: put them in raw/, list them in raw/photos.json, run tools/prepare_photos.py (writes photos.js).
 const WORKS = [
   { no: "MA-2026-001", title: "Bloom, in Pieces", medium: "Oil on canvas", size: "100 × 80 cm", status: "Available", price: 37999,
@@ -181,15 +181,15 @@ const WORKS = [
     sv: { title: "Porträtt på beställning", medium: "Målas på beställning", size: "Valfri storlek",
           status: "Provverk · ej till salu",
           story: "Det här porträttet är ett provverk som visar konstnärens beställningsarbeten och är inte till salu. Mahshad målar porträtt på beställning: storlek, stil och pris bestäms tillsammans med dig. Skanna för att beställa ditt eget." } },
-  { no: "MA-2026-009", title: "Breaking Light", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available", price: false,
+  { no: "MA-2026-009", title: "Breaking Light", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available", price: 13665,
     story: "Coral light breaks through a blue and restless sky, and a pale wave of cloud rises to meet it. Nothing here is still: the morning is arriving, and the storm is still letting go.",
     sv: { title: "Ljuset bryter fram", medium: "Akryl på duk", status: "Tillgänglig",
           story: "Korallfärgat ljus bryter igenom en blå och rastlös himmel, och en blek våg av moln reser sig för att möta det. Ingenting här är stilla: morgonen är på väg, och stormen håller ännu på att släppa taget." } },
-  { no: "MA-2026-010", title: "Mirror Fields", medium: "Acrylic and modeling paste on canvas", size: "2 panels, 40 × 40 cm each", status: "Available", price: false,
+  { no: "MA-2026-010", title: "Mirror Fields", medium: "Acrylic and modeling paste on canvas", size: "2 panels, 40 × 40 cm each", status: "Available", price: 1295, perPanel: true,
     story: "Two fields, two horses, each one wearing the other's color. Alone in a vast space of red or white, they seem to share the same silence from opposite sides of a mirror.",
     sv: { title: "Spegelfält", medium: "Akryl och modelleringspasta på duk", size: "2 paneler, 40 × 40 cm vardera", status: "Tillgänglig",
           story: "Två fält, två hästar, var och en klädd i den andras färg. Ensamma i ett vidsträckt rum av rött eller vitt tycks de dela samma tystnad från var sin sida av en spegel." } },
-  { no: "MA-2026-011", title: "Harvest Moon", medium: "Acrylic on canvas", size: "60 × 60 cm", status: "Available", price: false,
+  { no: "MA-2026-011", title: "Harvest Moon", medium: "Acrylic on canvas", size: "60 × 60 cm", status: "Available", price: 5778,
     story: "An orange moon rises out of a deep blue night and leaves a broken trail of light on the water. The world is quiet, and for a moment the only thing awake is its reflection.",
     sv: { title: "Skördemåne", medium: "Akryl på duk", status: "Tillgänglig",
           story: "En orange måne stiger upp ur en djupblå natt och lämnar ett brutet spår av ljus på vattnet. Världen är stilla, och för ett ögonblick är det enda som är vaket dess spegelbild." } }
@@ -225,7 +225,7 @@ let LANG = store.get() || ((navigator.language || "").toLowerCase().startsWith("
 if (!UI[LANG]) LANG = "en";
 const L = () => UI[LANG];
 const tr = (o, k) => (LANG !== "en" && o[LANG] && o[LANG][k]) || o[k];   // translated field, English fallback
-const priceText = w => w.price == null ? L().onRequest : `${w.price.toLocaleString("sv-SE").replace(/\s/g, "\u00a0")} SEK`;
+const priceText = w => w.price == null ? L().onRequest : `${w.price.toLocaleString("sv-SE").replace(/\s/g, "\u00a0")} SEK${w.perPanel ? " per panel" : ""}`;
 const placeholder = (w, cls) => `<div class="${cls}" role="img" aria-label="${esc(tr(w, "title"))}"><span>${esc(tr(w, "title"))}</span><small>${L().soon}</small></div>`;
 function langToggle() {
   return `<div class="lang" role="group" aria-label="${L().lang}">${["en", "sv"].map(l =>

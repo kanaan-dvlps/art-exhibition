@@ -57,7 +57,7 @@ def fit(c, text, font, size, maxw):
     while c.stringWidth(text, font, size) > maxw and size > 6: size -= 0.25
     return size
 
-def price(w): return f'{w["price"]:,}'.replace(",", " ") + " SEK"
+def price(w): return f'{w["price"]:,}'.replace(",", " ") + " SEK" + (" per panel" if w.get("perPanel") else "")   # same words in Swedish
 
 def paragraph(c, text, top, font, size, lead, color):
     c.setFillColor(color); c.setFont(font, size)
