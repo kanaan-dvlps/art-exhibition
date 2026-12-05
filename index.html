@@ -132,7 +132,7 @@ nav.pager .wrap { height: var(--pager-h); display: grid; grid-template-columns: 
 </div>
 <nav class="pager" id="pager" aria-label="Artworks" hidden><div class="wrap" id="pager-inner"></div></nav>
 
-<script src="photos.js"></script>
+<script src="photos.js?v=204b4849"></script>
 <script>
 // ===== EDIT HERE: exhibition + artworks =====
 const EXHIBITION = {
@@ -144,6 +144,7 @@ const EXHIBITION = {
   sv: { shown: "december 2026",
         care: "Undvik direkt solljus och fukt. Damma försiktigt med en mjuk, torr trasa. Använd inte vatten eller rengöringsmedel." }
 };
+// removed: true = taken out of the exhibition; its slot stays so every other work keeps its #art-NN (the printed QR codes).
 // price: SEK as a number, null = price on request, false = not set yet (row hidden). perPanel: true = the price is for each panel. sample: true = shown for commissions, not for sale.
 // Photos: put them in raw/, list them in raw/photos.json, run tools/prepare_photos.py (writes photos.js).
 const WORKS = [
@@ -159,7 +160,7 @@ const WORKS = [
     story: "She stands with her back to us, calm and certain. The evening is ending, the gloves are coming off, and whatever she carries stays her own. Strength doesn't always face the room.",
     sv: { title: "Ridåfall", medium: "Akryl på duk", status: "Tillgänglig",
           story: "Hon står med ryggen mot oss, lugn och säker. Kvällen lider mot sitt slut, handskarna åker av, och det hon bär på förblir hennes eget. Styrka vänder sig inte alltid mot rummet." } },
-  { no: "MA-2026-004", title: "The Hour Between", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available", price: 13279,
+  { no: "MA-2026-004", removed: true, title: "The Hour Between", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available", price: 13279,
     story: "Neither day nor night: the hour when orange light spills into violet dusk and the sky cannot decide where it belongs. The last sparks of the day fall like drops of color, still warm.",
     sv: { title: "Timmen däremellan", medium: "Akryl på duk", status: "Tillgänglig",
           story: "Varken dag eller natt: timmen då orange ljus rinner ut i violett skymning och himlen inte kan bestämma sig för var den hör hemma. Dagens sista gnistor faller som färgdroppar, ännu varma." } },
@@ -196,7 +197,11 @@ const WORKS = [
 ];
 // ===== END EDIT =====
 
-const N = WORKS.length;
+const VIS = WORKS.map((w, i) => i).filter(i => !WORKS[i].removed);   // works on show, by slot
+const N = VIS.length;
+const pos = i => VIS.indexOf(i);                      // 0-based place among the works on show
+const step = (i, d) => VIS[pos(i) + d];               // neighbouring work on show, or undefined
+const go = (i, d) => { const j = step(i, d); if (j !== undefined) location.hash = `art-${pad(j + 1)}`; };
 
 // ---- Language (EN / SV) ----
 const UI = {
@@ -305,13 +310,13 @@ function closeViewer() {
 function currentIndex() {
   const m = /^#art-(\d{1,2})$/.exec(location.hash);
   const i = m ? parseInt(m[1], 10) - 1 : -1;
-  return i >= 0 && i < N ? i : -1;
+  return VIS.includes(i) ? i : -1;
 }
 
 function renderHome() {
-  const cols = [0, 1, 2].map(c => WORKS.map((w, i) => i % 3 !== c ? "" :
+  const cols = [0, 1, 2].map(c => VIS.map((i, k) => { const w = WORKS[i]; return k % 3 !== c ? "" :
     `<a class="tile" href="#art-${pad(i + 1)}" aria-label="${esc(tr(w, "title"))}, ${esc(w.no)}">
-       ${PHOTOS[w.no] ? imgTag(PHOTOS[w.no][0], tr(w, "title"), "34vw", i >= 6) : placeholder(w, "ph-tile")}</a>`).join(""));
+       ${PHOTOS[w.no] ? imgTag(PHOTOS[w.no][0], tr(w, "title"), "34vw", k >= 6) : placeholder(w, "ph-tile")}</a>`; }).join(""));
   return `<div class="view">
     <section class="hero">
       <span class="kicker">${esc(EXHIBITION.artist)} · ${EXHIBITION.year}</span>
@@ -345,18 +350,19 @@ function renderWork(i) {
 }
 
 function renderPager(i) {
-  const prev = i > 0 ? `href="#art-${pad(i)}"` : `aria-disabled="true"`;
-  const next = i < N - 1 ? `href="#art-${pad(i + 2)}"` : `aria-disabled="true"`;
+  const p = step(i, -1), n = step(i, 1);
+  const prev = p !== undefined ? `href="#art-${pad(p + 1)}"` : `aria-disabled="true"`;
+  const next = n !== undefined ? `href="#art-${pad(n + 1)}"` : `aria-disabled="true"`;
   $("pager-inner").innerHTML = `
     <a class="pbtn" ${prev}><span aria-hidden="true">←</span> ${L().prev}</a>
-    <span class="pnum" aria-label="${L().workOf(i + 1, N)}">${i + 1} / ${N}</span>
+    <span class="pnum" aria-label="${L().workOf(pos(i) + 1, N)}">${pos(i) + 1} / ${N}</span>
     <a class="pbtn primary" ${next}>${L().next} <span aria-hidden="true">→</span></a>`;
 }
 
 function render() {
   const i = currentIndex();
   $("topbar").innerHTML = i >= 0
-    ? `<a class="back" href="#">${BACK}${L().allWorks}</a><div class="tright"><span class="kicker">${i + 1} / ${N}</span>${langToggle()}</div>`
+    ? `<a class="back" href="#">${BACK}${L().allWorks}</a><div class="tright"><span class="kicker">${pos(i) + 1} / ${N}</span>${langToggle()}</div>`
     : `<span class="kicker">${esc(EXHIBITION.name)}</span><div class="tright"><span class="kicker">${L().works(N)}</span>${langToggle()}</div>`;
   document.documentElement.lang = LANG;
   $("vclose").textContent = L().close; $("viewer").setAttribute("aria-label", L().viewer); $("pager").setAttribute("aria-label", L().nav);
@@ -376,8 +382,8 @@ $("topbar").addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (!$("viewer").hidden) { if (e.key === "Escape") closeViewer(); return; }
   const i = currentIndex(); if (i < 0) return;
-  if (e.key === "ArrowRight" && i < N - 1) location.hash = `art-${pad(i + 2)}`;
-  if (e.key === "ArrowLeft" && i > 0) location.hash = `art-${pad(i)}`;
+  if (e.key === "ArrowRight") go(i, 1);
+  if (e.key === "ArrowLeft") go(i, -1);
 });
 let sx = null, sy = null;
 $("app").addEventListener("touchstart", e => { if (e.target.closest(".track")) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -385,8 +391,8 @@ $("app").addEventListener("touchend", e => {
   if (sx == null) return;
   const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
   const i = currentIndex(); if (i < 0 || Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
-  if (dx < 0 && i < N - 1) location.hash = `art-${pad(i + 2)}`;
-  if (dx > 0 && i > 0) location.hash = `art-${pad(i)}`;
+  if (dx < 0) go(i, 1);
+  if (dx > 0) go(i, -1);
 }, { passive: true });
 window.addEventListener("hashchange", () => { closeViewer(); render(); window.scrollTo(0, 0); });
 render();

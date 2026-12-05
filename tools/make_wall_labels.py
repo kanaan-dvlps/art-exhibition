@@ -74,12 +74,13 @@ def story_fit(c, w, top0):
         fs -= 0.25
     return fs
 _c = canvas.Canvas(io.BytesIO())
-_sizes = [story_fit(_c, w, 118 + 12 + 19 + 22) for w in WORKS if not w.get("sample")]
+_sizes = [story_fit(_c, w, 118 + 12 + 19 + 22) for w in WORKS if not w.get("sample") and not w.get("removed")]
 STORY_FS = {w["no"]: min(_sizes) for w in WORKS if not w.get("sample")}   # same story size on every sale card
 
 c = canvas.Canvas("qr/wall-labels-First-Light.pdf", pagesize=PAGE)
 c.setTitle("First Light · Wall labels"); c.setAuthor(EX["artist"])
-for i, w in enumerate(WORKS):
+for i, w in enumerate(WORKS):          # i stays the work's slot, so its QR (#art-NN) never changes
+    if w.get("removed"): continue
     c.scale(SCALE, SCALE)
     # frame: double gold rule
     c.setStrokeColor(GOLD); c.setLineWidth(0.9); c.rect(F, F, W - 2 * F, H - 2 * F)
@@ -137,4 +138,4 @@ for i, w in enumerate(WORKS):
         c.setFillColor(INK); c.setFont("Serif", 17); c.drawString(px, y(pt + 2), price(w))
     c.showPage()
 c.save()
-print(f"{len(WORKS)} labels (A5 landscape) -> qr/wall-labels-First-Light.pdf")
+print(f"{sum(not w.get('removed') for w in WORKS)} labels (A5 landscape) -> qr/wall-labels-First-Light.pdf")
