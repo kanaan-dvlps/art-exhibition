@@ -12,8 +12,10 @@ For each raw photo:
   3. the result is saved at full resolution plus 1600 px and 800 px versions for phones.
 Detail entries ("from" + "detail") are close-up crops of an already straightened photo.
 Optional light fixes, all measured on the bare wall around the canvas (the wall is the reference
-white, the artwork is never sampled): "wb" removes the colour cast of the room light, "flat" evens
+white, the artwork is never sampled): "wb" removes the colour cast of the room light ("canvas": a black-and-white
+work is its own grey reference), "flat" evens
 out light falloff (one side of the canvas darker than the other).
+"neutral" and "gamma" are for a photo with no usable wall (e.g. backlit by a window).
 Nothing is painted, cloned or retouched: only geometry, crop, white balance and gentle contrast.
 """
 import json, re, os, subprocess
@@ -23,7 +25,7 @@ html = open("index.html", encoding="utf-8").read()
 data = html[html.index("// ===== EDIT HERE"):html.index("// ===== END EDIT")]
 works = json.loads(subprocess.check_output(["node", "-e", data + "\nconsole.log(JSON.stringify(WORKS))"]))
 # multi-panel works ("2 panels, 40 x 40 cm each") keep the photo's own proportions
-dims = {w["no"]: [float(x) for x in re.findall(r"[\d.]+", w["size"])[:2]] for w in works if "panel" not in w["size"]}
+dims = {w["no"]: [float(x) for x in re.findall(r"[\d.]+", w["size"])[:2]] for w in works if "panel" not in w["size"] and len(re.findall(r"[\d.]+", w["size"])) >= 2}
 
 cfg = json.load(open("raw/photos.json")); cfg.pop("_help", None)
 os.makedirs("img", exist_ok=True)
@@ -43,8 +45,10 @@ def wall_ring(h, w, q):
     gap = cv2.dilate(inner, np.ones((15, 15), np.uint8))    # stay clear of the canvas edge and its shadow line
     return (outer > 0) & (gap == 0)
 
-def white_balance(im, ring):
+def white_balance(im, ring, full=False):
     px = im[ring].astype(np.float32)
+    if full:                                                # neutral greys: correct fully
+        m = px.mean(0); return np.clip(im.astype(np.float32) * (m.mean() / m), 0, 255).astype(np.uint8)
     L = px.mean(1); px = px[(L > np.percentile(L, 30)) & (L < np.percentile(L, 97))]   # bright, plain wall only
     m = px.mean(0); gain = m.mean() / m
     gain = 1 + 0.8 * (gain - 1)                             # 80 %: neutral, but keep a little of the room's warmth
@@ -88,7 +92,10 @@ for key, c in cfg.items():
         ring = wall_ring(h, w, q)
         if c.get("flat"):
             im = np.clip(im.astype(np.float32) * flat_gain(im, ring)[..., None], 0, 255).astype(np.uint8)
-        if c.get("wb"): im = white_balance(im, ring)
+        if c.get("wb") == "canvas":   # black-and-white artwork: its own greys are the neutral reference
+            inner = np.zeros((h, w), np.uint8); cv2.fillConvexPoly(inner, q.astype(np.int32), 1)
+            im = white_balance(im, inner > 0, full=True)
+        elif c.get("wb"): im = white_balance(im, ring)
     tw = max(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[2] - q[3]))
     th = max(np.linalg.norm(q[3] - q[0]), np.linalg.norm(q[2] - q[1]))
     a, b = sorted(dims.get(no, [tw, th]), reverse=True)
@@ -103,6 +110,11 @@ for key, c in cfg.items():
     if m:
         out = cv2.resize(out[m:TH - m, m:TW - m], (TW, TH), interpolation=cv2.INTER_LANCZOS4)  # trim edge, keep proportions
     if c.get("levels"): out = levels(out)
+    if c.get("neutral"):   # lit by warm room light only: pull the canvas's own average toward grey by this share
+        o = out.astype(np.float32); m = o.reshape(-1, 3).mean(0)
+        out = np.clip(o * (1 + c["neutral"] * (m.mean() / m - 1)), 0, 255).astype(np.uint8)
+    if c.get("gamma"):     # < 1 brightens the mid-tones; blacks and whites stay put
+        out = (255 * (out / 255.0) ** c["gamma"]).astype(np.uint8)
     done[key] = out
     manifest.setdefault(no, []).append(save(key, out))
     print(f"{key}: {w}x{h} -> {TW}x{TH} (real {target:.3f}, photo was {tw/th:.3f})")
