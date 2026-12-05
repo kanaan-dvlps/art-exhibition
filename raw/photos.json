@@ -1,5 +1,5 @@
 {
- "_help": "One entry per raw photo in raw/. corners = canvas corners in the raw photo [TL, TR, BR, BL] in pixels (null = whole photo). inset = extra trim as a share of the short side. levels = gentle auto contrast. detail = a close-up crop [left, top, right, bottom] as shares of the straightened photo (skips the aspect fix). src = take this entry from another raw photo (one photo holding several panels). aspect = real width/height for this entry. wb = neutralise the colour cast using the wall around the canvas. flat = even out light falloff across the canvas, measured on the wall around it.",
+ "_help": "One entry per raw photo in raw/. corners = canvas corners in the raw photo [TL, TR, BR, BL] in pixels (null = whole photo). inset = extra trim as a share of the short side. levels = gentle auto contrast. detail = a close-up crop [left, top, right, bottom] as shares of the straightened photo (skips the aspect fix). src = take this entry from another raw photo (one photo holding several panels). aspect = real width/height for this entry. wb = neutralise the colour cast using the wall around the canvas. flat = even out light falloff across the canvas, measured on the wall around it. focus = a zoomed detail [centre x, centre y, width] as shares of the straightened photo, cut at 4:5 (portrait), shown right after its photo.",
  "MA-2026-001-b.jpg": {
   "corners": [
    [
@@ -24,33 +24,21 @@
   "neutral": 0.5,
   "gamma": 0.78
  },
- "MA-2026-001-1.jpg": {
-  "corners": null,
-  "inset": 0.0
+ "MA-2026-001-d1.jpg": {
+  "from": "MA-2026-001-b.jpg",
+  "focus": [
+   0.42,
+   0.7,
+   0.5
+  ]
  },
- "MA-2026-002-a.jpg": {
-  "corners": [
-   [
-    104.8,
-    357.0
-   ],
-   [
-    1335.2,
-    369.0
-   ],
-   [
-    1339.8,
-    1880.3
-   ],
-   [
-    138.9,
-    1909.6
-   ]
-  ],
-  "inset": 0.004,
-  "wb": true,
-  "flat": true,
-  "levels": true
+ "MA-2026-001-d2.jpg": {
+  "from": "MA-2026-001-b.jpg",
+  "focus": [
+   0.5,
+   0.3,
+   0.55
+  ]
  },
  "MA-2026-002-b.jpg": {
   "corners": [
@@ -76,27 +64,21 @@
   "flat": true,
   "levels": true
  },
- "MA-2026-002-1.jpg": {
-  "corners": [
-   [
-    3,
-    0
-   ],
-   [
-    1318,
-    0
-   ],
-   [
-    1278,
-    1578
-   ],
-   [
-    40,
-    1578
-   ]
-  ],
-  "inset": 0.008,
-  "levels": true
+ "MA-2026-002-d1.jpg": {
+  "from": "MA-2026-002-b.jpg",
+  "focus": [
+   0.45,
+   0.38,
+   0.45
+  ]
+ },
+ "MA-2026-002-d2.jpg": {
+  "from": "MA-2026-002-b.jpg",
+  "focus": [
+   0.55,
+   0.66,
+   0.4
+  ]
  },
  "MA-2026-003-a.jpg": {
   "corners": [
@@ -122,9 +104,21 @@
   "flat": true,
   "levels": true
  },
- "MA-2026-003-1.jpg": {
-  "corners": null,
-  "inset": 0.0
+ "MA-2026-003-d1.jpg": {
+  "from": "MA-2026-003-a.jpg",
+  "focus": [
+   0.48,
+   0.22,
+   0.5
+  ]
+ },
+ "MA-2026-003-d2.jpg": {
+  "from": "MA-2026-003-a.jpg",
+  "focus": [
+   0.6,
+   0.6,
+   0.55
+  ]
  },
  "MA-2026-005-a.jpg": {
   "corners": [
@@ -150,33 +144,21 @@
   "flat": true,
   "levels": true
  },
- "MA-2026-005-1.jpg": {
-  "corners": null,
-  "inset": 0.0
+ "MA-2026-005-d1.jpg": {
+  "from": "MA-2026-005-a.jpg",
+  "focus": [
+   0.68,
+   0.68,
+   0.5
+  ]
  },
- "MA-2026-006-a.jpg": {
-  "corners": [
-   [
-    28.5,
-    182.3
-   ],
-   [
-    1411.4,
-    217.6
-   ],
-   [
-    1394.7,
-    1894.8
-   ],
-   [
-    74.1,
-    1884.5
-   ]
-  ],
-  "inset": 0.004,
-  "wb": true,
-  "flat": true,
-  "levels": true
+ "MA-2026-005-d2.jpg": {
+  "from": "MA-2026-005-a.jpg",
+  "focus": [
+   0.3,
+   0.3,
+   0.45
+  ]
  },
  "MA-2026-006-b.jpg": {
   "corners": [
@@ -202,9 +184,21 @@
   "flat": true,
   "levels": true
  },
- "MA-2026-006-1.jpg": {
-  "corners": null,
-  "inset": 0.0
+ "MA-2026-006-d1.jpg": {
+  "from": "MA-2026-006-b.jpg",
+  "focus": [
+   0.52,
+   0.28,
+   0.5
+  ]
+ },
+ "MA-2026-006-d2.jpg": {
+  "from": "MA-2026-006-b.jpg",
+  "focus": [
+   0.4,
+   0.75,
+   0.5
+  ]
  },
  "MA-2026-007-a.jpg": {
   "corners": [
@@ -230,9 +224,21 @@
   "flat": true,
   "levels": true
  },
- "MA-2026-007-1.jpg": {
-  "corners": null,
-  "inset": 0.0
+ "MA-2026-007-d1.jpg": {
+  "from": "MA-2026-007-a.jpg",
+  "focus": [
+   0.5,
+   0.45,
+   0.25
+  ]
+ },
+ "MA-2026-007-d2.jpg": {
+  "from": "MA-2026-007-a.jpg",
+  "focus": [
+   0.2,
+   0.75,
+   0.2
+  ]
  },
  "MA-2026-008-a.jpg": {
   "corners": [
@@ -258,6 +264,22 @@
   "wb": "canvas",
   "levels": true
  },
+ "MA-2026-008-d1.jpg": {
+  "from": "MA-2026-008-a.jpg",
+  "focus": [
+   0.56,
+   0.34,
+   0.6
+  ]
+ },
+ "MA-2026-008-d2.jpg": {
+  "from": "MA-2026-008-a.jpg",
+  "focus": [
+   0.6,
+   0.6,
+   0.45
+  ]
+ },
  "MA-2026-009-a.jpg": {
   "corners": [
    [
@@ -282,33 +304,21 @@
   "flat": true,
   "levels": true
  },
- "MA-2026-009-b.jpg": {
-  "corners": [
-   [
-    57,
-    44
-   ],
-   [
-    2532,
-    38
-   ],
-   [
-    2538,
-    1262
-   ],
-   [
-    75,
-    1296
-   ]
-  ],
-  "inset": 0.004,
-  "wb": true,
-  "flat": true,
-  "levels": true
+ "MA-2026-009-d1.jpg": {
+  "from": "MA-2026-009-a.jpg",
+  "focus": [
+   0.5,
+   0.55,
+   0.25
+  ]
  },
- "MA-2026-009-1.jpg": {
-  "corners": null,
-  "inset": 0.0
+ "MA-2026-009-d2.jpg": {
+  "from": "MA-2026-009-a.jpg",
+  "focus": [
+   0.88,
+   0.32,
+   0.22
+  ]
  },
  "MA-2026-010-a1.jpg": {
   "src": "MA-2026-010-a.jpg",
@@ -336,6 +346,14 @@
   "flat": true,
   "levels": true
  },
+ "MA-2026-010-d1.jpg": {
+  "from": "MA-2026-010-a1.jpg",
+  "focus": [
+   0.7,
+   0.78,
+   0.5
+  ]
+ },
  "MA-2026-010-a2.jpg": {
   "src": "MA-2026-010-a.jpg",
   "corners": [
@@ -362,26 +380,13 @@
   "flat": true,
   "levels": true
  },
- "MA-2026-010-1.jpg": {
-  "corners": [
-   [
-    0,
-    13
-   ],
-   [
-    1597,
-    11
-   ],
-   [
-    1597,
-    800
-   ],
-   [
-    0,
-    800
-   ]
-  ],
-  "inset": 0.0
+ "MA-2026-010-d2.jpg": {
+  "from": "MA-2026-010-a2.jpg",
+  "focus": [
+   0.27,
+   0.78,
+   0.5
+  ]
  },
  "MA-2026-011-a.jpg": {
   "corners": [
@@ -407,8 +412,20 @@
   "flat": true,
   "levels": true
  },
- "MA-2026-011-1.jpg": {
-  "corners": null,
-  "inset": 0.0
+ "MA-2026-011-d1.jpg": {
+  "from": "MA-2026-011-a.jpg",
+  "focus": [
+   0.5,
+   0.4,
+   0.4
+  ]
+ },
+ "MA-2026-011-d2.jpg": {
+  "from": "MA-2026-011-a.jpg",
+  "focus": [
+   0.48,
+   0.72,
+   0.35
+  ]
  }
 }
