@@ -1,8 +1,80 @@
 {
- "_help": "One entry per raw photo in raw/. corners = canvas corners in the raw photo [TL, TR, BR, BL] in pixels (null = whole photo). inset = extra trim as a share of the short side. levels = gentle auto contrast. detail = a close-up crop [left, top, right, bottom] as shares of the straightened photo (skips the aspect fix).",
+ "_help": "One entry per raw photo in raw/. corners = canvas corners in the raw photo [TL, TR, BR, BL] in pixels (null = whole photo). inset = extra trim as a share of the short side. levels = gentle auto contrast. detail = a close-up crop [left, top, right, bottom] as shares of the straightened photo (skips the aspect fix). src = take this entry from another raw photo (one photo holding several panels). aspect = real width/height for this entry. wb = neutralise the colour cast using the wall around the canvas. flat = even out light falloff across the canvas, measured on the wall around it.",
+ "MA-2026-001-b.jpg": {
+  "corners": [
+   [
+    213,
+    924
+   ],
+   [
+    1369,
+    947
+   ],
+   [
+    1425.8,
+    2480.9
+   ],
+   [
+    122.7,
+    2476.4
+   ]
+  ],
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
+ },
  "MA-2026-001-1.jpg": {
   "corners": null,
   "inset": 0.0
+ },
+ "MA-2026-002-a.jpg": {
+  "corners": [
+   [
+    104.8,
+    357.0
+   ],
+   [
+    1335.2,
+    369.0
+   ],
+   [
+    1339.8,
+    1880.3
+   ],
+   [
+    138.9,
+    1909.6
+   ]
+  ],
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
+ },
+ "MA-2026-002-b.jpg": {
+  "corners": [
+   [
+    100.8,
+    352.2
+   ],
+   [
+    1315.2,
+    360.3
+   ],
+   [
+    1343,
+    1874
+   ],
+   [
+    132,
+    1909
+   ]
+  ],
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
  },
  "MA-2026-002-1.jpg": {
   "corners": [
@@ -26,6 +98,30 @@
   "inset": 0.008,
   "levels": true
  },
+ "MA-2026-003-a.jpg": {
+  "corners": [
+   [
+    107.1,
+    302.9
+   ],
+   [
+    1268.7,
+    372.4
+   ],
+   [
+    1211.2,
+    1950.8
+   ],
+   [
+    113.1,
+    1987.2
+   ]
+  ],
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
+ },
  "MA-2026-003-1.jpg": {
   "corners": null,
   "inset": 0.0
@@ -33,78 +129,6 @@
  "MA-2026-004-1.jpg": {
   "corners": null,
   "inset": 0.0
- },
- "MA-2026-005-1.jpg": {
-  "corners": null,
-  "inset": 0.0
- },
- "MA-2026-006-1.jpg": {
-  "corners": null,
-  "inset": 0.0
- },
- "MA-2026-007-1.jpg": {
-  "corners": null,
-  "inset": 0.0
- },
- "MA-2026-001-2.jpg": {
-  "from": "MA-2026-001-1.jpg",
-  "detail": [
-   0.12,
-   0.12,
-   0.62,
-   0.62
-  ],
-  "demo": true
- },
- "MA-2026-001-3.jpg": {
-  "from": "MA-2026-001-1.jpg",
-  "detail": [
-   0.42,
-   0.4,
-   0.92,
-   0.9
-  ],
-  "demo": true
- },
- "MA-2026-002-2.jpg": {
-  "from": "MA-2026-002-1.jpg",
-  "detail": [
-   0.12,
-   0.12,
-   0.62,
-   0.62
-  ],
-  "demo": true
- },
- "MA-2026-002-3.jpg": {
-  "from": "MA-2026-002-1.jpg",
-  "detail": [
-   0.42,
-   0.4,
-   0.92,
-   0.9
-  ],
-  "demo": true
- },
- "MA-2026-003-2.jpg": {
-  "from": "MA-2026-003-1.jpg",
-  "detail": [
-   0.12,
-   0.12,
-   0.62,
-   0.62
-  ],
-  "demo": true
- },
- "MA-2026-003-3.jpg": {
-  "from": "MA-2026-003-1.jpg",
-  "detail": [
-   0.42,
-   0.4,
-   0.92,
-   0.9
-  ],
-  "demo": true
  },
  "MA-2026-004-2.jpg": {
   "from": "MA-2026-004-1.jpg",
@@ -126,69 +150,217 @@
   ],
   "demo": true
  },
- "MA-2026-005-2.jpg": {
-  "from": "MA-2026-005-1.jpg",
-  "detail": [
-   0.12,
-   0.12,
-   0.62,
-   0.62
+ "MA-2026-005-a.jpg": {
+  "corners": [
+   [
+    95.5,
+    417.5
+   ],
+   [
+    1428.5,
+    395.0
+   ],
+   [
+    1421.6,
+    1694.4
+   ],
+   [
+    151.7,
+    1737.9
+   ]
   ],
-  "demo": true
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
  },
- "MA-2026-005-3.jpg": {
-  "from": "MA-2026-005-1.jpg",
-  "detail": [
-   0.42,
-   0.4,
-   0.92,
-   0.9
-  ],
-  "demo": true
+ "MA-2026-005-1.jpg": {
+  "corners": null,
+  "inset": 0.0
  },
- "MA-2026-006-2.jpg": {
-  "from": "MA-2026-006-1.jpg",
-  "detail": [
-   0.12,
-   0.12,
-   0.62,
-   0.62
+ "MA-2026-006-a.jpg": {
+  "corners": [
+   [
+    28.5,
+    182.3
+   ],
+   [
+    1411.4,
+    217.6
+   ],
+   [
+    1394.7,
+    1894.8
+   ],
+   [
+    74.1,
+    1884.5
+   ]
   ],
-  "demo": true
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
  },
- "MA-2026-006-3.jpg": {
-  "from": "MA-2026-006-1.jpg",
-  "detail": [
-   0.42,
-   0.4,
-   0.92,
-   0.9
+ "MA-2026-006-b.jpg": {
+  "corners": [
+   [
+    36.1,
+    353.9
+   ],
+   [
+    1350.5,
+    335.3
+   ],
+   [
+    1367.9,
+    1949.5
+   ],
+   [
+    93.5,
+    1989.9
+   ]
   ],
-  "demo": true
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
  },
- "MA-2026-007-2.jpg": {
-  "from": "MA-2026-007-1.jpg",
-  "detail": [
-   0.12,
-   0.12,
-   0.62,
-   0.62
-  ],
-  "demo": true
+ "MA-2026-006-1.jpg": {
+  "corners": null,
+  "inset": 0.0
  },
- "MA-2026-007-3.jpg": {
-  "from": "MA-2026-007-1.jpg",
-  "detail": [
-   0.42,
-   0.4,
-   0.92,
-   0.9
+ "MA-2026-007-a.jpg": {
+  "corners": [
+   [
+    97.0,
+    79.9
+   ],
+   [
+    2507.2,
+    77.7
+   ],
+   [
+    2526.4,
+    1297.8
+   ],
+   [
+    54.0,
+    1274.5
+   ]
   ],
-  "demo": true
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
+ },
+ "MA-2026-007-1.jpg": {
+  "corners": null,
+  "inset": 0.0
+ },
+ "MA-2026-009-a.jpg": {
+  "corners": [
+   [
+    58,
+    41
+   ],
+   [
+    2531,
+    39
+   ],
+   [
+    2536,
+    1259
+   ],
+   [
+    73,
+    1292
+   ]
+  ],
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
+ },
+ "MA-2026-009-b.jpg": {
+  "corners": [
+   [
+    57,
+    44
+   ],
+   [
+    2532,
+    38
+   ],
+   [
+    2538,
+    1262
+   ],
+   [
+    75,
+    1296
+   ]
+  ],
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
  },
  "MA-2026-009-1.jpg": {
   "corners": null,
   "inset": 0.0
+ },
+ "MA-2026-010-a1.jpg": {
+  "src": "MA-2026-010-a.jpg",
+  "corners": [
+   [
+    176.5,
+    66.0
+   ],
+   [
+    1160.6,
+    50.3
+   ],
+   [
+    1145.2,
+    1044.1
+   ],
+   [
+    203.2,
+    1051.6
+   ]
+  ],
+  "aspect": 1.0,
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
+ },
+ "MA-2026-010-a2.jpg": {
+  "src": "MA-2026-010-a.jpg",
+  "corners": [
+   [
+    219.6,
+    1270.4
+   ],
+   [
+    1158.3,
+    1262.9
+   ],
+   [
+    1157.9,
+    2199.1
+   ],
+   [
+    231.4,
+    2194.9
+   ]
+  ],
+  "aspect": 1.0,
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
  },
  "MA-2026-010-1.jpg": {
   "corners": [
@@ -210,6 +382,30 @@
    ]
   ],
   "inset": 0.0
+ },
+ "MA-2026-011-a.jpg": {
+  "corners": [
+   [
+    63.0,
+    410.4
+   ],
+   [
+    1369.9,
+    391.3
+   ],
+   [
+    1359.9,
+    1674.0
+   ],
+   [
+    105.0,
+    1689.0
+   ]
+  ],
+  "inset": 0.004,
+  "wb": true,
+  "flat": true,
+  "levels": true
  },
  "MA-2026-011-1.jpg": {
   "corners": null,

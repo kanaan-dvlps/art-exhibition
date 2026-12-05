@@ -11,7 +11,10 @@ For each raw photo:
      cutting the artwork;
   3. the result is saved at full resolution plus 1600 px and 800 px versions for phones.
 Detail entries ("from" + "detail") are close-up crops of an already straightened photo.
-Nothing is painted, cloned or retouched: only geometry, crop and gentle contrast.
+Optional light fixes, all measured on the bare wall around the canvas (the wall is the reference
+white, the artwork is never sampled): "wb" removes the colour cast of the room light, "flat" evens
+out light falloff (one side of the canvas darker than the other).
+Nothing is painted, cloned or retouched: only geometry, crop, white balance and gentle contrast.
 """
 import json, re, os, subprocess
 import cv2, numpy as np
@@ -28,9 +31,37 @@ SIZES = [("", None), ("-1600", 1600), ("-800", 800)]
 done, manifest = {}, {}
 
 def levels(im):
-    lo, hi = np.percentile(im, 0.5), np.percentile(im, 99.5)
+    lo, hi = np.percentile(im, 0.3), np.percentile(im, 99.7)
     im = np.clip((im.astype(np.float32) - lo) * 255.0 / max(hi - lo, 1), 0, 255).astype(np.uint8)
     return cv2.addWeighted(im, 1.2, cv2.GaussianBlur(im, (0, 0), 1.2), -0.2, 0)
+
+def wall_ring(h, w, q):
+    """Mask of the wall in a band just outside the canvas (skips the canvas itself)."""
+    inner = np.zeros((h, w), np.uint8); cv2.fillConvexPoly(inner, q.astype(np.int32), 1)
+    k = max(9, int(0.06 * min(h, w))) | 1
+    outer = cv2.dilate(inner, np.ones((k, k), np.uint8))
+    gap = cv2.dilate(inner, np.ones((15, 15), np.uint8))    # stay clear of the canvas edge and its shadow line
+    return (outer > 0) & (gap == 0)
+
+def white_balance(im, ring):
+    px = im[ring].astype(np.float32)
+    L = px.mean(1); px = px[(L > np.percentile(L, 30)) & (L < np.percentile(L, 97))]   # bright, plain wall only
+    m = px.mean(0); gain = m.mean() / m
+    gain = 1 + 0.8 * (gain - 1)                             # 80 %: neutral, but keep a little of the room's warmth
+    return np.clip(im.astype(np.float32) * gain, 0, 255).astype(np.uint8)
+
+def flat_gain(im, ring):
+    """Fit the wall's brightness as a smooth plane; return a gain map that levels it out."""
+    h, w = im.shape[:2]
+    ys, xs = np.nonzero(ring); L = im[ys, xs].astype(np.float32).mean(1)
+    ok = (L > np.percentile(L, 20)) & (L < np.percentile(L, 98))
+    xs, ys, L = xs[ok] / w, ys[ok] / h, L[ok]
+    A = np.c_[np.ones_like(xs), xs, ys, xs * ys]
+    coef = np.linalg.lstsq(A, L, rcond=None)[0]
+    gx, gy = np.meshgrid(np.arange(w) / w, np.arange(h) / h)
+    plane = coef[0] + coef[1] * gx + coef[2] * gy + coef[3] * gx * gy
+    g = np.median(L) / np.maximum(plane, 1)
+    return np.clip(1 + 0.7 * (g - 1), 0.8, 1.25).astype(np.float32)   # 70 %, never more than +-25 %
 
 def save(key, im):
     base = key.replace(".jpg", "")
@@ -50,14 +81,20 @@ def save(key, im):
 
 for key, c in cfg.items():
     if "from" in c: continue
-    im = cv2.imread(os.path.join("raw", key)); h, w = im.shape[:2]
+    im = cv2.imread(os.path.join("raw", c.get("src", key))); h, w = im.shape[:2]
     no = key[:11]
     q = np.float32(c["corners"]) if c.get("corners") else np.float32([[0, 0], [w, 0], [w, h], [0, h]])
+    if c.get("wb") or c.get("flat"):
+        ring = wall_ring(h, w, q)
+        if c.get("flat"):
+            im = np.clip(im.astype(np.float32) * flat_gain(im, ring)[..., None], 0, 255).astype(np.uint8)
+        if c.get("wb"): im = white_balance(im, ring)
     tw = max(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[2] - q[3]))
     th = max(np.linalg.norm(q[3] - q[0]), np.linalg.norm(q[2] - q[1]))
     a, b = sorted(dims.get(no, [tw, th]), reverse=True)
     target = (a / b) if tw >= th else (b / a)          # real width / height
     if abs(tw / th - 1) < 0.04 and abs(a / b - 1) < 0.04: target = 1.0
+    if c.get("aspect"): target = c["aspect"]               # e.g. one 40 x 40 cm panel of a diptych
     # keep the pixel count, set the real proportions
     area = tw * th; TW = int(round((area * target) ** 0.5)); TH = int(round(TW / target))
     M = cv2.getPerspectiveTransform(q, np.float32([[0, 0], [TW, 0], [TW, TH], [0, TH]]))
