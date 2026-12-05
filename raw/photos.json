@@ -126,30 +126,6 @@
   "corners": null,
   "inset": 0.0
  },
- "MA-2026-004-1.jpg": {
-  "corners": null,
-  "inset": 0.0
- },
- "MA-2026-004-2.jpg": {
-  "from": "MA-2026-004-1.jpg",
-  "detail": [
-   0.12,
-   0.12,
-   0.62,
-   0.62
-  ],
-  "demo": true
- },
- "MA-2026-004-3.jpg": {
-  "from": "MA-2026-004-1.jpg",
-  "detail": [
-   0.42,
-   0.4,
-   0.92,
-   0.9
-  ],
-  "demo": true
- },
  "MA-2026-005-a.jpg": {
   "corners": [
    [
