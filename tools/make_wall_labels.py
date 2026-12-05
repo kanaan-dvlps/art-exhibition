@@ -99,8 +99,8 @@ for i, w in enumerate(WORKS):
             top += 12; c.setFillColor(SV_INK); c.setFont("Serif", fit(c, sv_, "Serif", size - 1, TEXT_W)); c.drawString(L, y(top), sv_)
         return top
     t = pair(118, w["medium"], sv(w, "medium"))
-    sz = w["size"] if w.get("sample") else f'{w["size"]} · {EX["year"]}'
-    t = pair(t + 19, sz, sv(w, "size") if w.get("sample") else sz)
+    yr = "" if w.get("sample") else f' · {EX["year"]}'
+    t = pair(t + 19, w["size"] + yr, sv(w, "size") + yr)
 
     # stories: English, then Swedish; shrink together until both fit above the price row
     top0, fs = t + 22, STORY_FS.get(w["no"], 11.5)
@@ -133,7 +133,7 @@ for i, w in enumerate(WORKS):
     if w.get("price") is None:
         c.setFillColor(INK); c.setFont("Serif", 17); c.drawString(px, y(pt - 3), "On request")
         c.setFillColor(SV_INK); c.setFont("Serif", 12.5); c.drawString(px, y(pt + 10), "Enligt överenskommelse")
-    else:
+    elif w.get("price") is not False:   # false = price not set yet: leave the space blank
         c.setFillColor(INK); c.setFont("Serif", 17); c.drawString(px, y(pt + 2), price(w))
     c.showPage()
 c.save()

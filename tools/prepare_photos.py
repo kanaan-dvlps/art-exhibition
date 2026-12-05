@@ -19,7 +19,8 @@ import cv2, numpy as np
 html = open("index.html", encoding="utf-8").read()
 data = html[html.index("// ===== EDIT HERE"):html.index("// ===== END EDIT")]
 works = json.loads(subprocess.check_output(["node", "-e", data + "\nconsole.log(JSON.stringify(WORKS))"]))
-dims = {w["no"]: [float(x) for x in re.findall(r"[\d.]+", w["size"])[:2]] for w in works}
+# multi-panel works ("2 panels, 40 x 40 cm each") keep the photo's own proportions
+dims = {w["no"]: [float(x) for x in re.findall(r"[\d.]+", w["size"])[:2]] for w in works if "panel" not in w["size"]}
 
 cfg = json.load(open("raw/photos.json")); cfg.pop("_help", None)
 os.makedirs("img", exist_ok=True)

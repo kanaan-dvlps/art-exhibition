@@ -144,7 +144,7 @@ const EXHIBITION = {
   sv: { shown: "december 2026",
         care: "Undvik direkt solljus och fukt. Damma försiktigt med en mjuk, torr trasa. Använd inte vatten eller rengöringsmedel." }
 };
-// price: SEK as a number, or null = price on request. sample: true = shown for commissions, not for sale.
+// price: SEK as a number, null = price on request, false = not set yet (row hidden). sample: true = shown for commissions, not for sale.
 // Photos: put them in raw/, list them in raw/photos.json, run tools/prepare_photos.py (writes photos.js).
 const WORKS = [
   { no: "MA-2026-001", title: "Bloom, in Pieces", medium: "Oil on canvas", size: "100 × 80 cm", status: "Available", price: 37999,
@@ -163,7 +163,7 @@ const WORKS = [
     story: "Neither day nor night: the hour when orange light spills into violet dusk and the sky cannot decide where it belongs. The last sparks of the day fall like drops of color, still warm.",
     sv: { title: "Timmen däremellan", medium: "Akryl på duk", status: "Tillgänglig",
           story: "Varken dag eller natt: timmen då orange ljus rinner ut i violett skymning och himlen inte kan bestämma sig för var den hör hemma. Dagens sista gnistor faller som färgdroppar, ännu varma." } },
-  { no: "MA-2026-005", title: "Between Us", medium: "Acrylic, modelling paste and gold leaf on canvas", size: "60 × 60 cm", status: "Available", price: 7350,
+  { no: "MA-2026-005", title: "Between Us", medium: "Acrylic, modeling paste and gold leaf on canvas", size: "60 × 60 cm", status: "Available", price: 7350,
     story: "Some words are too precious to be spoken aloud. So she wrote them in gold and set them inside a moon, where only those who look closely can find them.",
     sv: { title: "Oss emellan", medium: "Akryl, modelleringspasta och bladguld på duk", status: "Tillgänglig",
           story: "Vissa ord är för dyrbara för att sägas högt. Därför skrev hon dem i guld och lade dem i en måne, där bara den som tittar noga kan hitta dem." } },
@@ -180,7 +180,19 @@ const WORKS = [
     story: "This portrait is a sample of the artist's commission work and is not for sale. Mahshad paints portraits to order: size, style and price are agreed with you. Scan to order your own.",
     sv: { title: "Porträtt på beställning", medium: "Målas på beställning", size: "Valfri storlek",
           status: "Provverk · ej till salu",
-          story: "Det här porträttet är ett provverk som visar konstnärens beställningsarbeten och är inte till salu. Mahshad målar porträtt på beställning: storlek, stil och pris bestäms tillsammans med dig. Skanna för att beställa ditt eget." } }
+          story: "Det här porträttet är ett provverk som visar konstnärens beställningsarbeten och är inte till salu. Mahshad målar porträtt på beställning: storlek, stil och pris bestäms tillsammans med dig. Skanna för att beställa ditt eget." } },
+  { no: "MA-2026-009", title: "Breaking Light", medium: "Acrylic on canvas", size: "140 × 70 cm", status: "Available", price: false,
+    story: "Coral light breaks through a blue and restless sky, and a pale wave of cloud rises to meet it. Nothing here is still: the morning is arriving, and the storm is still letting go.",
+    sv: { title: "Ljuset bryter fram", medium: "Akryl på duk", status: "Tillgänglig",
+          story: "Korallfärgat ljus bryter igenom en blå och rastlös himmel, och en blek våg av moln reser sig för att möta det. Ingenting här är stilla: morgonen är på väg, och stormen håller ännu på att släppa taget." } },
+  { no: "MA-2026-010", title: "Mirror Fields", medium: "Acrylic and modeling paste on canvas", size: "2 panels, 40 × 40 cm each", status: "Available", price: false,
+    story: "Two fields, two horses, each one wearing the other's color. Alone in a vast space of red or white, they seem to share the same silence from opposite sides of a mirror.",
+    sv: { title: "Spegelfält", medium: "Akryl och modelleringspasta på duk", size: "2 paneler, 40 × 40 cm vardera", status: "Tillgänglig",
+          story: "Två fält, två hästar, var och en klädd i den andras färg. Ensamma i ett vidsträckt rum av rött eller vitt tycks de dela samma tystnad från var sin sida av en spegel." } },
+  { no: "MA-2026-011", title: "Harvest Moon", medium: "Acrylic on canvas", size: "60 × 60 cm", status: "Available", price: false,
+    story: "An orange moon rises out of a deep blue night and leaves a broken trail of light on the water. The world is quiet, and for a moment the only thing awake is its reflection.",
+    sv: { title: "Skördemåne", medium: "Akryl på duk", status: "Tillgänglig",
+          story: "En orange måne stiger upp ur en djupblå natt och lämnar ett brutet spår av ljus på vattnet. Världen är stilla, och för ett ögonblick är det enda som är vaket dess spegelbild." } }
 ];
 // ===== END EDIT =====
 
@@ -324,7 +336,7 @@ function renderWork(i) {
       <div class="row"><dt>${L().medium}</dt><dd>${esc(tr(w, "medium"))}</dd></div>
       <div class="row"><dt>${L().dims}</dt><dd>${esc(tr(w, "size"))}</dd></div>
       <div class="row"><dt>${L().status}</dt><dd>${esc(tr(w, "status"))}</dd></div>
-      <div class="row"><dt>${L().price}</dt><dd>${esc(priceText(w))}</dd></div>
+      ${w.price === false ? "" : `<div class="row"><dt>${L().price}</dt><dd>${esc(priceText(w))}</dd></div>`}
     </dl>
     <p class="story">${esc(tr(w, "story"))}</p>
     ${w.sample ? "" : `<p class="fine">${esc(L().fine(EXHIBITION.name, tr(EXHIBITION, "shown")))}</p>`}
