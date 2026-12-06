@@ -15,6 +15,7 @@ Optional light fixes, all measured on the bare wall around the canvas (the wall 
 white, the artwork is never sampled): "wb" removes the colour cast of the room light ("canvas": a black-and-white
 work is its own grey reference), "flat" evens
 out light falloff (one side of the canvas darker than the other).
+"inspiration" entries are the artist's source photos, only cropped to 4:5 and shown last.
 "neutral" and "gamma" are for a photo with no usable wall (e.g. backlit by a window).
 Nothing is painted, cloned or retouched: only geometry, crop, white balance and gentle contrast.
 """
@@ -85,6 +86,14 @@ def save(key, im):
 
 for key, c in cfg.items():
     if "from" in c: continue
+    if c.get("inspiration"):   # the artist's source photo: no perspective or colour work, only a 4:5 crop
+        im = cv2.imread(os.path.join("raw", key)); H, W = im.shape[:2]
+        t, b = c.get("rows", [0, H]); im = im[t:b]; H = b - t           # drop black letterbox bars
+        cx, cy, fw = c["focus"]; cw = int(fw * W); ch = min(int(cw * 1.25), H); cw = int(ch / 1.25)
+        x0 = min(max(int(cx * W - cw / 2), 0), W - cw); y0 = min(max(int(cy * H - ch / 2), 0), H - ch)
+        saved[key] = save(key, im[y0:y0 + ch, x0:x0 + cw])
+        print(f"{key}: inspiration -> {cw}x{ch}")
+        continue
     im = cv2.imread(os.path.join("raw", c.get("src", key))); h, w = im.shape[:2]
     no = key[:11]
     q = np.float32(c["corners"]) if c.get("corners") else np.float32([[0, 0], [w, 0], [w, h], [0, h]])
@@ -137,8 +146,11 @@ for key, c in cfg.items():
 # gallery order: each photo, then its zoomed details; other close-ups after
 for key, c in cfg.items():
     if "from" in c: continue
+    if c.get("inspiration"): continue
     manifest.setdefault(key[:11], []).append(saved[key])
     manifest[key[:11]] += [saved[k] for k, d in cfg.items() if d.get("from") == key and "focus" in d]
+for key, c in cfg.items():   # inspiration photos close each gallery
+    if c.get("inspiration"): manifest.setdefault(key[:11], []).append(saved[key])
 for key, c in cfg.items():
     if "from" in c and "focus" not in c: manifest.setdefault(key[:11], []).append(saved[key])
 

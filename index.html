@@ -73,15 +73,19 @@ main.work-page { padding-bottom: calc(var(--pager-h) + env(safe-area-inset-botto
 .gallery { margin: 18px -22px 0; position: relative; }
 .track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 22px; padding: 4px 22px 14px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .track::-webkit-scrollbar { display: none; }
-.slide { flex: 0 0 100%; scroll-snap-align: center; margin: 0; height: min(52vh, 460px); display: flex; align-items: center; justify-content: center; }
-.gallery.multi .slide { flex-basis: 84%; scroll-snap-align: start; }
-.slide button { all: unset; cursor: zoom-in; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+/* Every slide is the same 4:5 card (owner rule: one size for all slides). The whole work sits
+   matted inside its card; close-ups and inspiration photos fill the card edge to edge. */
+.gallery { --card-h: min(52vh, 460px, calc((100vw - 44px) * 0.84 * 1.25)); }
+.slide { flex: 0 0 auto; scroll-snap-align: center; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gallery.multi .slide { scroll-snap-align: start; }
+.gallery:not(.multi) .track { justify-content: center; }
+.slide button { all: unset; cursor: zoom-in; box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: var(--card-h); width: calc(var(--card-h) * 0.8); background: var(--page); box-shadow: 0 1px 2px rgba(38,34,29,.12), 0 10px 24px rgba(38,34,29,.14); overflow: hidden; }
 .slide button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.slide.detail { flex-direction: column; gap: 10px; }
-.slide.detail button { flex: 1; min-height: 0; }
-.slide.detail img { height: 100%; width: auto; max-width: 100%; aspect-ratio: 4 / 5; object-fit: cover; box-shadow: none; }
-.slide.detail figcaption { flex: none; font-size: 0.62rem; }
-.slide img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; box-shadow: 0 1px 2px rgba(38,34,29,.12), 0 10px 24px rgba(38,34,29,.14); }
+.slide.work button { padding: 9%; }
+.slide img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.slide.work img { box-shadow: 0 1px 2px rgba(38,34,29,.18), 0 4px 10px rgba(38,34,29,.16); }
+.slide.crop img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+.slide figcaption { font-size: 0.62rem; }
 .gcount { position: absolute; top: 14px; right: 30px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(38,34,29,.78); color: #fff; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; pointer-events: none; }
 .gcount svg { width: 14px; height: 14px; }
 .gnav { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
@@ -136,7 +140,7 @@ nav.pager .wrap { height: var(--pager-h); display: grid; grid-template-columns: 
 </div>
 <nav class="pager" id="pager" aria-label="Artworks" hidden><div class="wrap" id="pager-inner"></div></nav>
 
-<script src="photos.js?v=302757a3"></script>
+<script src="photos.js?v=9fb5ad3c"></script>
 <script>
 // ===== EDIT HERE: exhibition + artworks =====
 const EXHIBITION = {
@@ -215,7 +219,7 @@ const UI = {
         prev: "Previous", next: "Next", prevPhoto: "Previous photo", nextPhoto: "Next photo",
         hint: n => `${n} photos · swipe or tap the arrows`, photo: (k, n) => `Photo ${k} of ${n}`,
         open: (k, n) => `Open photo ${k} of ${n} full screen`, photosOf: t => `Photos of ${t}`,
-        by: (t, a) => `${t} by ${a}`, photoN: (t, k) => `${t}, photo ${k}`, detail: "Detail", detailOf: t => `${t}, detail`, workOf: (i, n) => `Work ${i} of ${n}`,
+        by: (t, a) => `${t} by ${a}`, photoN: (t, k) => `${t}, photo ${k}`, detail: "Detail", detailOf: t => `${t}, detail`, theWork: "The work", inspiration: "Inspiration", inspirationOf: t => `Inspiration for ${t}`, workOf: (i, n) => `Work ${i} of ${n}`,
         close: "Close", viewer: "Photo viewer", nav: "Artworks", lang: "Language",
         price: "Price", onRequest: "On request", soon: "Photo coming soon" },
   sv: { allWorks: "Alla verk", works: n => `${n} verk`, tap: "Tryck på ett verk för att läsa dess berättelse",
@@ -224,7 +228,7 @@ const UI = {
         prev: "Föregående", next: "Nästa", prevPhoto: "Föregående foto", nextPhoto: "Nästa foto",
         hint: n => `${n} foton · svep eller tryck på pilarna`, photo: (k, n) => `Foto ${k} av ${n}`,
         open: (k, n) => `Öppna foto ${k} av ${n} i helskärm`, photosOf: t => `Foton av ${t}`,
-        by: (t, a) => `${t} av ${a}`, photoN: (t, k) => `${t}, foto ${k}`, detail: "Detalj", detailOf: t => `${t}, detalj`, workOf: (i, n) => `Verk ${i} av ${n}`,
+        by: (t, a) => `${t} av ${a}`, photoN: (t, k) => `${t}, foto ${k}`, detail: "Detalj", detailOf: t => `${t}, detalj`, theWork: "Verket", inspiration: "Inspiration", inspirationOf: t => `Inspiration till ${t}`, workOf: (i, n) => `Verk ${i} av ${n}`,
         close: "Stäng", viewer: "Bildvisare", nav: "Konstverk", lang: "Språk",
         price: "Pris", onRequest: "Enligt överenskommelse", soon: "Foto kommer snart" }
 };
@@ -257,11 +261,13 @@ const ARROW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 function renderGallery(w) {
   const ph = PHOTOS[w.no] || [], n = ph.length, multi = n > 1;
   if (!n) return `<section class="gallery">${placeholder(w, "ph-slide")}</section>`;
-  const isDetail = v => /-d\d+\.jpg$/.test(v[0].src);   // zoomed close-up (tools/prepare_photos.py "focus")
-  const slides = ph.map((v, k) => `<figure class="slide${isDetail(v) ? " detail" : ""}" id="slide-${k}" aria-label="${L().photo(k + 1, n)}">
+  // kind of slide, from the file name tools/prepare_photos.py gives it: -dN close-up, -iN inspiration, else the whole work
+  const kind = v => /-d\d+\.jpg$/.test(v[0].src) ? "detail" : /-i\d+\.jpg$/.test(v[0].src) ? "inspiration" : "work";
+  const t = tr(w, "title"), alt = (v, k) => ({ detail: L().detailOf(t), inspiration: L().inspirationOf(t) })[kind(v)] || (k === 0 ? L().by(t, EXHIBITION.artist) : L().photoN(t, k + 1));
+  const slides = ph.map((v, k) => `<figure class="slide ${kind(v) === "work" ? "work" : "crop"}" id="slide-${k}" aria-label="${L().photo(k + 1, n)}">
       <button type="button" data-open="${k}" aria-label="${L().open(k + 1, n)}">
-        ${imgTag(v, k === 0 ? L().by(tr(w, "title"), EXHIBITION.artist) : isDetail(v) ? L().detailOf(tr(w, "title")) : L().photoN(tr(w, "title"), k + 1), multi ? "(max-width: 560px) 80vw, 440px" : "(max-width: 560px) 92vw, 520px", k > 0)}
-      </button>${isDetail(v) ? `<figcaption class="kicker">${L().detail}</figcaption>` : ""}</figure>`).join("");
+        ${imgTag(v, alt(v, k), "(max-width: 560px) 70vw, 370px", k > 0)}
+      </button><figcaption class="kicker">${({ work: L().theWork, detail: L().detail, inspiration: L().inspiration })[kind(v)]}</figcaption></figure>`).join("");
   return `<section class="gallery${multi ? " multi" : ""}" aria-roledescription="carousel" aria-label="${esc(L().photosOf(tr(w, "title")))}">
     ${multi ? `<span class="gcount" id="gcount">${ICON_PHOTOS}<span>1 / ${n}</span></span>` : ""}
     <div class="track" id="gtrack">${slides}</div>
