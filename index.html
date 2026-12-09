@@ -72,7 +72,14 @@ header.top .wrap { height: var(--nav-h); display: flex; align-items: center; jus
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: start; padding-bottom: 32px; }
 .grid .col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tile { display: block; border-radius: 4px; overflow: hidden; background: #e7e2d6; }
+.tile { position: relative; }
 .tile img { display: block; width: 100%; height: auto; }
+.tile .badge { position: absolute; top: 6px; left: 6px; padding: 3px 7px; border-radius: 2px; background: var(--ink); color: var(--paper); font: 600 0.56rem/1.2 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; }
+.sold-sec { padding-top: 4px; }
+.sold-sec h2 { display: block; text-align: center; margin: 6px 0 14px; }
+.sold-note { border: 1px solid var(--gold-line); background: var(--page); padding: 14px 16px 4px; margin: 0 0 16px; }
+.sold-note .kicker { display: block; margin-bottom: 8px; }
+.sold-note p { font-family: var(--serif); font-size: 1.1rem; line-height: 1.45; margin: 0 0 10px; }
 @media (hover: hover) { .tile img { transition: transform .4s cubic-bezier(.2,0,0,1); } .tile:hover img { transform: scale(1.03); } }
 
 .ph-tile, .ph-slide { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; background: #e7e2d6; color: var(--muted); padding: 10px; }
@@ -157,7 +164,7 @@ nav.pager .wrap { height: var(--pager-h); display: grid; grid-template-columns: 
 </div>
 <nav class="pager" id="pager" aria-label="Artworks" hidden><div class="wrap" id="pager-inner"></div></nav>
 
-<script src="photos.js?v=9fb5ad3c"></script>
+<script src="photos.js?v=eeb77d85"></script>
 <script>
 // ===== EDIT HERE: exhibition + artworks =====
 const EXHIBITION = {
@@ -170,6 +177,7 @@ const EXHIBITION = {
         care: "Undvik direkt solljus och fukt. Damma försiktigt med en mjuk, torr trasa. Använd inte vatten eller rengöringsmedel." }
 };
 // removed: true = taken out of the exhibition; its slot stays so every other work keeps its #art-NN (the printed QR codes).
+// sold: true = sold; shown under "Sold" with an order-again / commission note. year: when it was painted (default EXHIBITION.year).
 // price: SEK as a number, null = price on request, false = not set yet (row hidden). perPanel: true = the price is for each panel. sample: true = shown for commissions, not for sale.
 // Photos: put them in raw/, list them in raw/photos.json, run tools/prepare_photos.py (writes photos.js).
 const WORKS = [
@@ -218,7 +226,27 @@ const WORKS = [
   { no: "MA-2026-011", title: "Harvest Moon", medium: "Acrylic on canvas", size: "60 × 60 cm", status: "Available", price: 4778,
     story: "An orange moon rises out of a deep blue night and leaves a broken trail of light on the water. The world is quiet, and for a moment the only thing awake is its reflection.",
     sv: { title: "Skördemåne", medium: "Akryl på duk", status: "Tillgänglig",
-          story: "En orange måne stiger upp ur en djupblå natt och lämnar ett brutet spår av ljus på vattnet. Världen är stilla, och för ett ögonblick är det enda som är vaket dess spegelbild." } }
+          story: "En orange måne stiger upp ur en djupblå natt och lämnar ett brutet spår av ljus på vattnet. Världen är stilla, och för ett ögonblick är det enda som är vaket dess spegelbild." } },
+  { no: "MA-2024-001", year: 2024, sold: true, title: "Tide Line", medium: "Acrylic and modeling paste on canvas", size: "100 × 70 cm", status: "Sold", price: false,
+    story: "Deep blue water breaks into white foam against a pale golden shore. The texture is thick and rough, like salt left on stone after the tide pulls back, and the line between sea and sand keeps moving.",
+    sv: { title: "Tidvattenlinjen", medium: "Akryl och modelleringspasta på duk", status: "Såld",
+          story: "Djupblått vatten bryts till vitt skum mot en blek, gyllene strand. Strukturen är tjock och grov, som salt som blir kvar på stenen när tidvattnet drar sig tillbaka, och gränsen mellan hav och sand flyttar sig hela tiden." } },
+  { no: "MA-2024-002", year: 2024, sold: true, title: "All I Need", medium: "Acrylic, modeling paste and gold leaf on canvas", size: "60 × 60 cm", status: "Sold", price: false,
+    story: "In gold, at the edge of a black moon, she wrote one line: since I have you, I have everything, and I need nothing more. Love here is not loud. It is a single light that makes the whole night enough.",
+    sv: { title: "Allt jag behöver", medium: "Akryl, modelleringspasta och bladguld på duk", status: "Såld",
+          story: "I guld, vid kanten av en svart måne, skrev hon en enda rad: eftersom jag har dig har jag allt, och jag behöver inget mer. Kärleken här är inte högljudd. Den är ett enda ljus som gör hela natten tillräcklig." } },
+  { no: "MA-2024-003", year: 2024, sold: true, title: "Grace in Blue", medium: "Acrylic on canvas", size: "100 × 70 cm", status: "Sold", price: false,
+    story: "She stands with her back to us, a shawl slipping from her shoulders, painted in thick, quick strokes of blue, white and gold. She is calm, unhurried, and entirely herself.",
+    sv: { title: "Ynde i blått", medium: "Akryl på duk", status: "Såld",
+          story: "Hon står med ryggen mot oss, en sjal glider ner från axlarna, målad med tjocka, snabba penseldrag i blått, vitt och guld. Hon är lugn, utan brådska och helt sig själv." } },
+  { no: "MA-2024-004", year: 2024, sold: true, title: "Hourglass", medium: "Acrylic, fabric and gold leaf on canvas", size: "100 × 50 cm", status: "Sold", price: false,
+    story: "White fabric pours through a narrow waist and spills into a golden field, like time passing from one chamber to the next. Everything softens, folds and settles, but the gold stays.",
+    sv: { title: "Timglas", medium: "Akryl, textil och bladguld på duk", status: "Såld",
+          story: "Vitt tyg rinner genom en smal midja och breder ut sig över ett gyllene fält, som tid som passerar från en kammare till nästa. Allt mjuknar, viks och lägger sig till ro, men guldet blir kvar." } },
+  { no: "MA-2024-005", year: 2024, sold: true, title: "Gilded Memory", medium: "Acrylic, patina and texture on canvas", size: "60 × 60 cm", status: "Sold", price: false,
+    story: "An old pattern surfaces through layers of navy and gold, like a memory worn smooth by time. The surface feels ancient, scratched and weathered, but the center still glows.",
+    sv: { title: "Förgyllt minne", medium: "Akryl, patina och struktur på duk", status: "Såld",
+          story: "Ett gammalt mönster träder fram genom lager av marinblått och guld, som ett minne som nötts slätt av tiden. Ytan känns uråldrig, repig och väderbiten, men mitten lyser fortfarande." } }
 ];
 // ===== END EDIT =====
 
@@ -238,7 +266,11 @@ const UI = {
         open: (k, n) => `Open photo ${k} of ${n} full screen`, photosOf: t => `Photos of ${t}`,
         by: (t, a) => `${t} by ${a}`, photoN: (t, k) => `${t}, photo ${k}`, detail: "Detail", detailOf: t => `${t}, detail`, theWork: "The work", inspiration: "Inspiration", inspirationOf: t => `Inspiration for ${t}`, workOf: (i, n) => `Work ${i} of ${n}`,
         close: "Close", viewer: "Photo viewer", nav: "Artworks", lang: "Language",
-        price: "Price", onRequest: "On request", soon: "Photo coming soon" },
+        price: "Price", onRequest: "On request", soon: "Photo coming soon",
+        sold: "Sold", soldHead: "Sold · order again or commission",
+        soldTitle: "Sold · available to order",
+        soldAgain: "This work has found its home. If you love it, you can order it again: Mahshad paints a new original for you, close to this one.",
+        soldInspo: "Or use it as inspiration: together with the artist you can commission a work in the same spirit, in your own size, colours and theme." },
   sv: { allWorks: "Alla verk", works: n => `${n} verk`, tap: "Tryck på ett verk för att läsa dess berättelse",
         no: "Verknr", medium: "Teknik", dims: "Mått", status: "Status", care: "Skötsel",
         fine: (name, when) => `Unikt originalverk, signerat för hand av konstnären. Visat på utställningen ${name}, ${when}.`,
@@ -247,7 +279,11 @@ const UI = {
         open: (k, n) => `Öppna foto ${k} av ${n} i helskärm`, photosOf: t => `Foton av ${t}`,
         by: (t, a) => `${t} av ${a}`, photoN: (t, k) => `${t}, foto ${k}`, detail: "Detalj", detailOf: t => `${t}, detalj`, theWork: "Verket", inspiration: "Inspiration", inspirationOf: t => `Inspiration till ${t}`, workOf: (i, n) => `Verk ${i} av ${n}`,
         close: "Stäng", viewer: "Bildvisare", nav: "Konstverk", lang: "Språk",
-        price: "Pris", onRequest: "Enligt överenskommelse", soon: "Foto kommer snart" }
+        price: "Pris", onRequest: "Enligt överenskommelse", soon: "Foto kommer snart",
+        sold: "Såld", soldHead: "Sålda · beställ igen eller på uppdrag",
+        soldTitle: "Såld · kan beställas",
+        soldAgain: "Det här verket har hittat sitt hem. Om du tycker om det kan du beställa det igen: Mahshad målar ett nytt original åt dig, nära det här.",
+        soldInspo: "Eller använd det som inspiration: tillsammans med konstnären kan du beställa ett verk i samma anda, i din egen storlek, dina färger och ditt tema." }
 };
 const store = { get() { try { return localStorage.getItem("lang"); } catch (e) { return null; } },
                 set(v) { try { localStorage.setItem("lang", v); } catch (e) {} } };
@@ -342,9 +378,12 @@ function currentIndex() {
 }
 
 function renderHome() {
-  const cols = [0, 1, 2].map(c => VIS.map((i, k) => { const w = WORKS[i]; return k % 3 !== c ? "" :
-    `<a class="tile" href="#art-${pad(i + 1)}" aria-label="${esc(tr(w, "title"))}, ${esc(w.no)}">
-       ${PHOTOS[w.no] ? imgTag(PHOTOS[w.no][0], tr(w, "title"), "34vw", k >= 6) : placeholder(w, "ph-tile")}</a>`; }).join(""));
+  const tile = (i, k) => { const w = WORKS[i];
+    return `<a class="tile" href="#art-${pad(i + 1)}" aria-label="${esc(tr(w, "title"))}, ${esc(w.no)}${w.sold ? `, ${L().sold}` : ""}">
+       ${PHOTOS[w.no] ? imgTag(PHOTOS[w.no][0], tr(w, "title"), "34vw", k >= 6) : placeholder(w, "ph-tile")}${w.sold ? `<span class="badge" aria-hidden="true">${L().sold}</span>` : ""}</a>`; };
+  const grid = (list, label) => `<div class="grid" aria-label="${esc(label)}">${[0, 1, 2].map(c =>
+    `<div class="col">${list.map((i, k) => k % 3 === c ? tile(i, k) : "").join("")}</div>`).join("")}</div>`;
+  const onShow = VIS.filter(i => !WORKS[i].sold), sold = VIS.filter(i => WORKS[i].sold);
   return `<div class="view">
     <section class="hero">
       <span class="kicker">${esc(EXHIBITION.artist)} · ${EXHIBITION.year}</span>
@@ -352,7 +391,8 @@ function renderHome() {
       <p>${L().tap}</p>
       <div class="rule"></div>
     </section>
-    <div class="grid" aria-label="${L().allWorks}">${cols.map(c => `<div class="col">${c}</div>`).join("")}</div>
+    ${grid(onShow, L().allWorks)}
+    ${sold.length ? `<section class="sold-sec" aria-labelledby="sold-h"><h2 class="kicker" id="sold-h">${L().soldHead}</h2>${grid(sold, L().soldHead)}</section>` : ""}
   </div>`;
 }
 
@@ -362,7 +402,7 @@ function renderWork(i) {
     <span class="kicker">${esc(EXHIBITION.name)} · ${esc(EXHIBITION.artist)}</span>
     ${renderGallery(w)}
     <h1 id="t">${esc(tr(w, "title"))}</h1>
-    <p class="byline">${esc(EXHIBITION.artist)} · ${EXHIBITION.year}</p>
+    <p class="byline">${esc(EXHIBITION.artist)} · ${w.year || EXHIBITION.year}</p>
     <div class="rule"></div>
     <dl class="facts">
       <div class="row"><dt>${L().no}</dt><dd>${esc(w.no)}</dd></div>
@@ -372,7 +412,8 @@ function renderWork(i) {
       ${w.price === false ? "" : `<div class="row"><dt>${L().price}</dt><dd>${esc(priceText(w))}</dd></div>`}
     </dl>
     <p class="story">${esc(tr(w, "story"))}</p>
-    ${w.sample ? "" : `<p class="fine">${esc(L().fine(EXHIBITION.name, tr(EXHIBITION, "shown")))}</p>`}
+    ${w.sold ? `<aside class="sold-note"><span class="kicker">${L().soldTitle}</span><p>${esc(L().soldAgain)}</p><p>${esc(L().soldInspo)}</p></aside>`
+      : w.sample ? "" : `<p class="fine">${esc(L().fine(EXHIBITION.name, tr(EXHIBITION, "shown")))}</p>`}
     <p class="fine"><b>${L().care}</b>${esc(tr(EXHIBITION, "care"))}</p>
   </div></article>`;
 }
