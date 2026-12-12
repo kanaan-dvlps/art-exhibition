@@ -17,6 +17,8 @@ work is its own grey reference), "flat" evens
 out light falloff (one side of the canvas darker than the other).
 "inspiration" entries are the artist's source photos, only cropped to 4:5 and shown last.
 "neutral" and "gamma" are for a photo with no usable wall (e.g. backlit by a window).
+"trim" [top, bottom] is for a canvas whose corners fall outside the photo: those corners are
+extrapolated from the edges and the rows with nothing behind them are cut off.
 Nothing is painted, cloned or retouched: only geometry, crop, white balance and gentle contrast.
 """
 import json, re, os, subprocess
@@ -115,6 +117,9 @@ for key, c in cfg.items():
     area = tw * th; TW = int(round((area * target) ** 0.5)); TH = int(round(TW / target))
     M = cv2.getPerspectiveTransform(q, np.float32([[0, 0], [TW, 0], [TW, TH], [0, TH]]))
     out = cv2.warpPerspective(im, M, (TW, TH), flags=cv2.INTER_LANCZOS4)
+    if c.get("trim"):      # [top, bottom] as a share of the height: corners outside the photo leave empty
+        t, b = c["trim"]   # triangles after the warp; cut those rows off rather than paint anything in
+        out = out[int(t * TH):int(b * TH)]; TH = out.shape[0]
     m = int(c.get("inset", 0) * min(TW, TH))
     if m:
         out = cv2.resize(out[m:TH - m, m:TW - m], (TW, TH), interpolation=cv2.INTER_LANCZOS4)  # trim edge, keep proportions
